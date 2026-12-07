@@ -7,6 +7,7 @@ import { useRouter } from "next/navigation";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { createClient } from "@/lib/supabase/client";
+import { compressProductImage } from "@/lib/image-compress";
 import { upsertProduct } from "@/lib/actions/products";
 import {
   GalleryEditor,
@@ -318,12 +319,13 @@ export function ProductForm({
         continue;
       }
 
-      const path = toStoragePath(label || "produto", item.file.name);
+      const file = await compressProductImage(item.file);
+      const path = toStoragePath(label || "produto", file.name);
       const { error: uploadError } = await supabase.storage
         .from("products")
-        .upload(path, item.file, {
+        .upload(path, file, {
           upsert: false,
-          contentType: item.file.type || "application/octet-stream",
+          contentType: file.type || "application/octet-stream",
         });
 
       if (uploadError) {
