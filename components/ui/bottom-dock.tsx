@@ -105,10 +105,10 @@ export function BottomDock({
       data-testid={testId}
       data-state={isHidden ? 'hidden' : 'visible'}
       className={cn(
-        'fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 backdrop-blur-md shadow-sheet',
+        'fixed inset-x-0 bottom-0 z-40 border-t border-border bg-surface/95 backdrop-blur-md',
         'pb-safe px-safe',
         'transition-transform duration-[var(--dur-base,220ms)] ease-[var(--ease-standard,cubic-bezier(.2,0,0,1))] motion-reduce:transition-none',
-        isHidden && 'pointer-events-none translate-y-full',
+        isHidden ? 'pointer-events-none translate-y-full' : 'shadow-sheet',
         className,
       )}
     >
