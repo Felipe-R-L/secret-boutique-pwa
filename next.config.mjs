@@ -35,7 +35,11 @@ const securityHeaders = [
 
 const nextConfig = {
   images: {
-    formats: ["image/avif", "image/webp"],
+    // Sem o otimizador da Vercel: ele tem cota mensal no plano e, quando ela
+    // acaba, todo /_next/image responde 402 e as fotos somem do site. As fotos
+    // já ficam no Supabase Storage em tamanho de exibição (comprimidas no
+    // upload, ver lib/image-compress.ts) e saem direto do CDN dele.
+    unoptimized: true,
     remotePatterns: [
       {
         protocol: "https",
