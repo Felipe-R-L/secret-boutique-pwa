@@ -139,6 +139,7 @@ export function HeroSection({
               items={BENEFITS}
               layout="row"
               aria-label="Benefícios da loja"
+              data-fab-avoid
               className="-mx-4 px-4 [&>li]:text-[13px] md:mx-0 md:px-0"
             />
 

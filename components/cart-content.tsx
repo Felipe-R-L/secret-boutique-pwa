@@ -191,16 +191,15 @@ export function CartContent({ products }: CartContentProps) {
       <AppBar title="Sacola" backHref="/" actions={<AppBarHomeLink />} innerClassName="max-w-4xl md:px-3 lg:max-w-6xl" />
 
       <main className="mx-auto w-full max-w-4xl px-4 pb-8 pt-5 md:px-6 lg:max-w-6xl">
-        {/* Sai no HTML do servidor junto com o esqueleto: a sacola mora no
-            sessionStorage e só aparece depois da hidratação, e sem um texto
-            grande já na 1ª pintura o LCP ficava na hidratação (2,26 s). Some
-            só se a sacola estiver vazia (o estado vazio tem o próprio texto). */}
-        {(!hydrated || items.length > 0) && (
-          <p className="mb-4 max-w-2xl text-[15px] leading-6 text-muted-foreground">
-            Confira tudo com calma e escolha como receber. Embalagem discreta,
-            sem cadastro.
-          </p>
-        )}
+        {/* Sai no HTML do servidor junto com o esqueleto e fica nos dois
+            casos (com itens e vazia): a sacola mora no sessionStorage e só
+            aparece depois da hidratação. Sem um texto grande já na 1ª
+            pintura, o LCP ficava na hidratação (2,26 s com itens, 2,2 s
+            vazia). O texto vale para os dois estados. */}
+        <p className="mb-4 max-w-2xl text-[15px] leading-6 text-muted-foreground">
+          Sem cadastro e em embalagem discreta, do jeito que você preferir
+          receber.
+        </p>
         {!hydrated ? (
           <div
             data-testid="cart-skeleton"
@@ -215,7 +214,6 @@ export function CartContent({ products }: CartContentProps) {
         ) : items.length === 0 ? (
           <EmptyState
             title="Sacola vazia, por enquanto."
-            description="Escolha com calma. A gente entrega no quarto, em embalagem discreta, e você paga na entrega."
             action={
               <Button asChild size="lg">
                 <Link href="/">

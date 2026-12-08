@@ -45,6 +45,39 @@ só estas 8 diferenças:
 - `sobre-mobile-linux.png`, `sobre-mobile-320-linux.png`, `sobre-desktop-linux.png`
 - `privacidade-mobile-linux.png`, `privacidade-desktop-linux.png`
 
+### Rodada de correção após a crítica It5+It6 (M1, m1, m2)
+- **M1, FAB sobre a busca e as pílulas**: o FAB agora evita qualquer controle visível (botão, link, campo, `summary`,
+  `[role=button]`), além de `[data-fab-avoid]`. A busca, a fila de pílulas e a fila "Benefícios da loja" do hero
+  ganharam `data-fab-avoid`. Parado, ele procura a posição livre mais próxima da padrão (sobe até 200px, desce até
+  120px, de 8 em 8px). Sem nenhuma, recolhe na aba de 24px (agora com 44px de altura, também deslocável). Se nem a aba
+  couber, espera a próxima parada. Resultado na 1ª tela: inteiro em 360×640/660/700/740, 390×700, 393×727, 412×732,
+  390×844 e 430×932; aba em 375×667; escondido em 320×568, 360×600, 375×548/600 e 390×664. Nesses casos não há faixa
+  livre na borda direita, e o FAB volta ao rolar. Nenhum controle fica coberto, e a seta "Próximo destaque" também está
+  livre em 375×548.
+  - Teste novo em `it6.spec.ts` › "o WhatsApp nunca fica sobre um controle da 1ª tela" (`@mobile-only`). Em 360×640,
+    375×667, 390×664, 412×732 e 320×568, nenhum controle visível cruza a parte visível do FAB (o retângulo da aba,
+    quando recolhido), e nenhum ponto de uma grade de 8px sobre cada controle cai no FAB via `elementFromPoint`.
+  - Teste alterado: "WhatsApp aparece na 1ª tela (inteiro ou como aba)…" virou "a busca e as categorias entram na
+    dobra; no tamanho padrão o WhatsApp aparece inteiro". Antes aceitava `full|tab` em qualquer altura, inclusive
+    320×568, onde a aba encostava na busca (x 296–304), que era justamente o defeito. Agora exige `full` nos celulares
+    de 800px de altura ou mais (390×844). Nas telas baixas, a garantia passa a ser o teste novo, que é mais forte (não
+    cobrir nada).
+- **m1, aba ativa do painel cortada**: `components/admin/admin-nav.tsx` agora rola a fila para um ponto de snap (início
+  de uma aba mais o `scroll-padding` de 16px) em que a aba ativa cabe inteira. Antes, o `scrollLeft` calculado caía
+  fora de um ponto de snap, e o snap realinhava a fila, cortando a aba de novo.
+  - Teste novo em `e2e/tests/admin/mobile.spec.ts` › "painel · aba ativa inteira na tela" (`@small`, roda em 390,
+    320 e 1440). Em todas as 9 páginas do painel, a aba `aria-current=page` fica entre as bordas da fila depois que a
+    rolagem para.
+- **m2, LCP da sacola vazia (2,2 s)**: o parágrafo de abertura do servidor fica nos dois estados, com itens e vazia.
+  Mudança de texto intencional: "Confira tudo com calma e escolha como receber. Embalagem discreta, sem cadastro." virou
+  "Sem cadastro e em embalagem discreta, do jeito que você preferir receber.", que vale para os dois casos. O estado
+  vazio perdeu a descrição ("Escolha com calma. A gente entrega no quarto…"): ela era maior que a abertura e virava o
+  LCP na hidratação. Ficaram o título e o botão "Explorar catálogo". Medido no build de produção, 4G + CPU 4×: LCP da
+  sacola vazia em 1,14 s (era 2,2 s) em 320, 390 e 1440, sempre o parágrafo do servidor, com CLS ≤ 0,002.
+  - Teste alterado em `it6.spec.ts` › sacola: o seletor passou para o texto novo (constante `INTRO`). No caso vazio,
+    a expectativa se inverteu: antes exigia que a abertura sumisse; agora exige que ela continue visível e que o título
+    do estado vazio tenha área menor que ela, para não roubar o LCP.
+
 ## 2026-12-08 · It5 (painel no celular: cabeçalho, Pedidos, Recepção, Dashboard, Cardápio)
 
 ### Teste novo

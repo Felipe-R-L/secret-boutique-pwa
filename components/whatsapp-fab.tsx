@@ -18,10 +18,25 @@ const HIDDEN_PREFIXES = ["/admin", "/auth", "/cart", "/checkout"];
 const SCROLL_IDLE_MS = 260;
 /** Folga ao redor do botão na checagem de sobreposição. */
 const AVOID_MARGIN = 8;
-/** Alturas alternativas da aba (px, + = para baixo) quando a posição padrão
- * bate num CTA colado à borda direita (ex.: seta "Próximo destaque" do hero
- * em 320×568, onde o botão sumia na 1ª dobra). */
-const TAB_OFFSETS = [0, 24, 44, -28, -56];
+/** Até quanto o botão (ou a aba) pode subir/descer da posição padrão para
+ * achar uma faixa livre. Na 1ª tela da home, a busca e as pílulas caem na
+ * faixa do FAB em quase todo celular (360×640, 375×667, 390×664…). */
+const MAX_UP = 200;
+const MAX_DOWN = 120;
+/** Folga mínima até a borda de baixo da tela (botão / aba de 24px). */
+const BOTTOM_GAP = 12;
+const TAB_BOTTOM_GAP = 4;
+
+/** Deslocamentos verticais em ordem de proximidade: 0, +8, −8, +16, −16… */
+function verticalOffsets(): number[] {
+  const out = [0];
+  for (let d = 8; d <= Math.max(MAX_UP, MAX_DOWN); d += 8) {
+    if (d <= MAX_DOWN) out.push(d);
+    if (d <= MAX_UP) out.push(-d);
+  }
+  return out;
+}
+const OFFSETS = verticalOffsets();
 
 /** WhatsApp dentro de um dock (sacola ou compra do produto): 44px, na mesma linha. */
 export function DockWhatsappButton() {
@@ -41,9 +56,17 @@ export function DockWhatsappButton() {
 
 type Rect = { left: number; top: number; right: number; bottom: number };
 
+/** O que o FAB nunca cobre: qualquer controle visível (botão, link, campo)
+ * e o que estiver marcado com [data-fab-avoid] (ex.: fila de pílulas). Um
+ * toque ali abriria o WhatsApp e tiraria a pessoa da loja. */
+const AVOID_SELECTOR =
+  "[data-fab-avoid], a[href], button, input, select, textarea, summary, [role=button]";
+
 function overlapsAvoided(rect: Rect, margin = AVOID_MARGIN) {
-  const avoid = document.querySelectorAll<HTMLElement>("[data-fab-avoid]");
+  const avoid = document.querySelectorAll<HTMLElement>(AVOID_SELECTOR);
   for (const el of Array.from(avoid)) {
+    // O próprio FAB, a barra escondida (inert) e o que está atrás de um modal.
+    if (el.closest("[data-testid=whatsapp-fab], [inert], [aria-hidden=true]")) continue;
     const r = el.getBoundingClientRect();
     if (r.width === 0 || r.height === 0) continue;
     if (
@@ -60,11 +83,12 @@ function overlapsAvoided(rect: Rect, margin = AVOID_MARGIN) {
 
 /**
  * Botão flutuante do WhatsApp. No celular/tablet ele nunca fica por cima de
- * um CTA ([data-fab-avoid]: "Pôr na sacola", "Ver opções", CTA do produto):
+ * um controle (AVOID_SELECTOR: CTAs, busca, pílulas, links, campos):
  * - com dock (sacola ou compra do produto), ele mora dentro do dock;
  * - rolando, some (sem capturar toque) e volta quando a rolagem para;
- * - parado sobre um CTA, recolhe numa aba de 24px colada à borda direita
- *   (fora da área dos botões); se nem a aba couber, espera a próxima parada.
+ * - parado, procura a posição livre mais próxima da padrão (sobe até 200px,
+ *   desce até 120px); sem nenhuma, recolhe numa aba de 24px colada à borda
+ *   direita; se nem a aba couber, espera a próxima parada.
  * No desktop fica como sempre, no canto.
  */
 export function WhatsappFab() {
@@ -73,7 +97,7 @@ export function WhatsappFab() {
   const cartDock = useCartDock();
   const productDock = useDockStore((state) => state.productDock);
   const [state, setState] = useState<"full" | "tab" | "hidden">("full");
-  const [tabOffset, setTabOffset] = useState(0);
+  const [offset, setOffset] = useState(0);
   const ref = useRef<HTMLAnchorElement | null>(null);
   const hiddenRoute = HIDDEN_PREFIXES.some((prefix) => pathname?.startsWith(prefix));
   const inDock = compact && (cartDock.visible || productDock);
@@ -86,13 +110,23 @@ export function WhatsappFab() {
     const css = getComputedStyle(el);
     const bottom = window.innerHeight - parseFloat(css.bottom || "0");
     const right = vw - parseFloat(css.right || "0");
-    const full: Rect = { left: right - 56, right, top: bottom - 56, bottom };
-    if (!overlapsAvoided(full)) return setState("full");
-    for (const dy of TAB_OFFSETS) {
-      const tab: Rect = { left: vw - 24, right: vw, top: bottom - 50 + dy, bottom: bottom - 6 + dy };
-      if (tab.bottom > window.innerHeight - 8) continue;
+    const maxBottom = window.innerHeight - BOTTOM_GAP;
+    // 1º o botão inteiro, na posição mais próxima da padrão que não cubra
+    // nenhum [data-fab-avoid]; depois a aba de 24px na borda; senão some.
+    for (const dy of OFFSETS) {
+      const full: Rect = { left: right - 56, right, top: bottom - 56 + dy, bottom: bottom + dy };
+      if (full.bottom > maxBottom || full.top < 0) continue;
+      if (!overlapsAvoided(full)) {
+        setOffset(dy);
+        return setState("full");
+      }
+    }
+    for (const dy of OFFSETS) {
+      // A aba é o mesmo link com 44px de altura, deslocado para a borda.
+      const tab: Rect = { left: vw - 24, right: vw, top: bottom - 44 + dy, bottom: bottom + dy };
+      if (tab.bottom > window.innerHeight - TAB_BOTTOM_GAP || tab.top < 0) continue;
       if (!overlapsAvoided(tab, 2)) {
-        setTabOffset(dy);
+        setOffset(dy);
         return setState("tab");
       }
     }
@@ -143,16 +177,17 @@ export function WhatsappFab() {
       data-testid="whatsapp-fab"
       inert={shown === "hidden" || undefined}
       style={
-        shown === "tab" && tabOffset ? ({ "--fab-tab-y": `${tabOffset}px` } as CSSProperties) : undefined
+        floating && shown !== "hidden" && offset ? ({ "--fab-y": `${offset}px` } as CSSProperties) : undefined
       }
       onClick={() => trackEvent("whatsapp_click", { props: { from: "fab" } })}
       className={cn(
-        "group fixed bottom-[5.5rem] right-[max(1rem,var(--safe-right))] z-40 flex size-14 items-center justify-center rounded-full bg-whatsapp text-white shadow-lg shadow-black/20 lg:bottom-6 lg:right-6",
+        "group fixed bottom-[5.5rem] right-[max(1rem,var(--safe-right))] z-40 translate-y-[var(--fab-y,0px)] flex items-center justify-center rounded-full bg-whatsapp text-white shadow-lg shadow-black/20 lg:bottom-6 lg:right-6",
         "transition-[translate,scale,opacity] duration-(--dur-base) ease-standard hover:scale-105 active:scale-95",
         // Aba: o mesmo link, deslocado para a borda; sobra uma lingueta de 24px.
+        shown === "tab" ? "h-11 w-14" : "size-14",
         shown === "tab" &&
-          "translate-x-[calc(100%-1.5rem+max(1rem,var(--safe-right)))] translate-y-[var(--fab-tab-y,0px)] hover:scale-100 active:scale-100",
-        shown === "hidden" && "pointer-events-none translate-y-2 scale-90 opacity-0",
+          "translate-x-[calc(100%-1.5rem+max(1rem,var(--safe-right)))] hover:scale-100 active:scale-100",
+        shown === "hidden" && "pointer-events-none scale-90 opacity-0",
       )}
     >
       <WhatsappIcon

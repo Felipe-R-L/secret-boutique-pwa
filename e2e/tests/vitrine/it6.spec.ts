@@ -114,25 +114,33 @@ test.describe("catálogo · categoria na URL", () => {
   })
 })
 
+const INTRO = "Sem cadastro e em embalagem discreta, do jeito que você preferir receber."
+
 test.describe("sacola · esqueleto do servidor", () => {
-  test("o HTML de /cart já traz o esqueleto e o texto de abertura; depois da hidratação o esqueleto some", async ({ page, request }) => {
+  test("o HTML de /cart já traz o esqueleto e o texto de abertura; depois da hidratação o esqueleto some e a abertura fica (com itens e vazia)", async ({ page, request }) => {
     const html = await (await request.get("/cart")).text()
     expect(html).toContain('data-testid="cart-skeleton"')
-    expect(html).toContain("Confira tudo com calma")
+    expect(html).toContain(INTRO)
 
     // Com item: esqueleto some, texto de abertura fica.
     await gotoHome(page)
     await page.getByRole("button", { name: `Pôr ${VITRINE.simple.name} na sacola`, exact: true }).click()
     await page.goto("/cart")
     await expect(page.getByTestId("cart-skeleton")).toHaveCount(0)
-    await expect(page.getByText("Confira tudo com calma")).toBeVisible()
+    await expect(page.getByText(INTRO)).toBeVisible()
     await expect(page.getByRole("list", { name: "Itens na sacola" })).toBeVisible()
 
-    // Vazia: o estado vazio tem o próprio texto, e a abertura sai.
+    // Vazia (crítica It5+It6, m2): a abertura do servidor continua na tela e
+    // segue como candidato de LCP; o estado vazio (título + botão, sem descrição) é menor que ela.
     await page.evaluate((key) => sessionStorage.removeItem(key), CART_KEY)
     await page.reload()
     await expect(page.getByRole("heading", { name: "Sacola vazia, por enquanto." })).toBeVisible()
-    await expect(page.getByText("Confira tudo com calma")).toHaveCount(0)
+    await expect(page.getByText(INTRO)).toBeVisible()
+    const [intro, empty] = await Promise.all([
+      page.getByText(INTRO).boundingBox(),
+      page.getByRole("heading", { name: "Sacola vazia, por enquanto." }).boundingBox(),
+    ])
+    expect(empty!.width * empty!.height).toBeLessThan(intro!.width * intro!.height)
     await expect(page.getByTestId("cart-skeleton")).toHaveCount(0)
   })
 })
@@ -173,17 +181,68 @@ test.describe("institucionais @small", () => {
 })
 
 test.describe("home · 1ª dobra @small", () => {
-  test("WhatsApp aparece na 1ª tela (inteiro ou como aba) e a busca e as categorias entram na dobra", async ({ page }, info) => {
+  test("a busca e as categorias entram na dobra; no tamanho padrão o WhatsApp aparece inteiro", async ({ page }, info) => {
     await gotoHome(page)
     await page.waitForTimeout(600) // o FAB se acomoda depois que a rolagem/layout param
     const vh = page.viewportSize()!.height
-    if (isMobileProject(info)) {
-      await expect(page.getByTestId("whatsapp-fab")).toHaveAttribute("data-state", /^(full|tab)$/)
+    if (isMobileProject(info) && vh >= 800) {
+      await expect(page.getByTestId("whatsapp-fab")).toHaveAttribute("data-state", "full")
     }
     const pillsBox = await page.getByTestId("category-pills").boundingBox()
     const searchBox = await page.getByRole("searchbox", { name: "Buscar produtos" }).boundingBox()
     expect(searchBox!.y + searchBox!.height).toBeLessThanOrEqual(vh)
     expect(pillsBox!.y + pillsBox!.height).toBeLessThanOrEqual(vh)
+  })
+
+  // Crítica It5+It6, M1: na 1ª tela dos celulares reais o FAB parava sobre a busca
+  // e a pílula "Géis e Lubrificantes" (um toque ali abria o WhatsApp).
+  test("o WhatsApp nunca fica sobre um controle da 1ª tela @mobile-only", async ({ page }, info) => {
+    test.skip(!isMobileProject(info), "FAB flutuante com desvio só até 1023px")
+    for (const vp of [
+      { width: 360, height: 640 },
+      { width: 375, height: 667 },
+      { width: 390, height: 664 },
+      { width: 412, height: 732 },
+      { width: 320, height: 568 },
+    ]) {
+      await page.setViewportSize(vp)
+      await gotoHome(page)
+      await page.waitForTimeout(900) // o FAB se acomoda depois que o layout para
+      const fab = page.getByTestId("whatsapp-fab")
+      const state = await fab.getAttribute("data-state")
+      expect(["full", "tab", "hidden"], `${vp.width}×${vp.height}`).toContain(state)
+      const covered = await page.evaluate(() => {
+        const fabEl = document.querySelector<HTMLElement>("[data-testid=whatsapp-fab]")!
+        const vw = document.documentElement.clientWidth
+        const vh = window.innerHeight
+        const visible = fabEl.getAttribute("data-state") !== "hidden"
+        let fr = fabEl.getBoundingClientRect()
+        // Recolhido, só a aba de 24px na borda fica visível.
+        if (fabEl.getAttribute("data-state") === "tab") fr = new DOMRect(vw - 24, fr.top, 24, fr.height)
+        const out: string[] = []
+        for (const el of document.querySelectorAll<HTMLElement>("a, button, input, select, textarea, summary, [role=button]")) {
+          if (fabEl.contains(el) || el.closest("[inert], [aria-hidden=true]")) continue
+          const r = el.getBoundingClientRect()
+          if (!r.width || !r.height || r.bottom <= 0 || r.top >= vh || r.right <= 0 || r.left >= vw) continue
+          const name = (el.getAttribute("aria-label") || el.textContent || el.tagName).trim().slice(0, 40)
+          // Retângulo do controle cruzando a parte visível do FAB.
+          if (visible && r.left < fr.right && r.right > fr.left && r.top < fr.bottom && r.bottom > fr.top) out.push(`rect: ${name}`)
+          // E o toque: nenhum ponto do controle (grade de 8px) cai no FAB.
+          for (let x = Math.max(r.left + 1, 0); x < Math.min(r.right, vw); x += 8) {
+            for (let y = Math.max(r.top + 1, 0); y < Math.min(r.bottom, vh); y += 8) {
+              const hit = document.elementFromPoint(x, y)
+              if (hit && fabEl.contains(hit)) {
+                out.push(`toque: ${name}`)
+                x = Infinity
+                break
+              }
+            }
+          }
+        }
+        return out
+      })
+      expect(covered, `${vp.width}×${vp.height} (FAB ${state})`).toEqual([])
+    }
   })
 
   test("o título do hero reserva só as linhas que usa (desktop)", async ({ page }, info) => {

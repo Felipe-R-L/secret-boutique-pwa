@@ -264,7 +264,9 @@ export function Catalog({
         <div className="mx-auto max-w-7xl px-4 md:px-6">
           <div className="mb-4 space-y-3 md:mb-6">
             {/* Busca no catálogo já carregado (sem servidor). */}
-            <div role="search" className="relative md:max-w-md">
+            {/* data-fab-avoid: o FAB do WhatsApp não para por cima da busca
+                nem das pílulas (na 1ª tela dos celulares eles caem na faixa dele). */}
+            <div role="search" data-fab-avoid className="relative md:max-w-md">
               <Search
                 className="pointer-events-none absolute left-4 top-1/2 size-[18px] -translate-y-1/2 text-muted-foreground"
                 aria-hidden
@@ -312,6 +314,7 @@ export function Catalog({
             <div
               role="group"
               aria-label="Filtrar por categoria"
+              data-fab-avoid
               className={cn("-mx-4 md:-mx-6", !modeHydrated && "invisible")}
             >
               <ScrollRow

@@ -169,3 +169,35 @@ test.describe("Admin · celular", () => {
     }
   })
 })
+
+// Crítica It5+It6, m1: a aba ativa ficava cortada na borda direita (390: Produtos e
+// Estoque; 320: Dashboard, Produtos e Configurações).
+test.describe("painel · aba ativa inteira na tela @small", () => {
+  test("em todas as páginas do painel a aba atual cabe na área visível da fila", async ({ page }) => {
+    await loginAs(page, "admin")
+    for (const path of ADMIN_PAGES) {
+      await page.goto(path)
+      const list = page.getByTestId("admin-nav-list")
+      const active = list.locator("[aria-current=page]")
+      await expect(active).toBeVisible()
+      // Espera a fila parar (scroll programático + snap).
+      let last = -1
+      await expect
+        .poll(async () => {
+          const now = await list.evaluate((el) => el.scrollLeft)
+          const stable = now === last
+          last = now
+          return stable
+        }, { intervals: [150, 150, 200, 300] })
+        .toBe(true)
+      const { a, l } = await active.evaluate((el) => {
+        const list = el.closest("[data-testid=admin-nav-list]")!
+        const r = el.getBoundingClientRect()
+        const lr = list.getBoundingClientRect()
+        return { a: { left: r.left, right: r.right }, l: { left: lr.left, right: Math.min(lr.right, document.documentElement.clientWidth) } }
+      })
+      expect(a.left, `${path}: aba começa antes da fila`).toBeGreaterThanOrEqual(l.left - 0.5)
+      expect(a.right, `${path}: aba passa da borda direita`).toBeLessThanOrEqual(l.right + 0.5)
+    }
+  })
+})

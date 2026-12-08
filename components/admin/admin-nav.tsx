@@ -29,19 +29,26 @@ export function AdminNav({ role }: { role: AdminRole }) {
   const visibleLinks =
     role === "ADMIN" ? links : links.filter((link) => !link.adminOnly);
 
-  // Rola só a fila (scrollLeft), nunca a página, para mostrar a aba atual.
+  // Rola só a fila (scrollLeft), nunca a página, para mostrar a aba atual
+  // inteira. A posição escolhida é um ponto de snap (início de uma aba, com o
+  // scroll-padding de 16px); senão o snap realinhava a fila depois e a aba
+  // ativa voltava a ficar cortada na borda direita (Produtos e Estoque em
+  // 390). O <ul> é `relative`, então offsetLeft dos <li> já é relativo a ele.
   useEffect(() => {
     const list = listRef.current;
-    const active = list?.querySelector<HTMLElement>("[aria-current=page]");
-    if (!list || !active) return;
-    const left = active.offsetLeft - list.offsetLeft;
-    const right = left + active.offsetWidth;
+    const activeItem = list
+      ?.querySelector<HTMLElement>("[aria-current=page]")
+      ?.closest<HTMLElement>("li");
+    if (!list || !activeItem) return;
     const pad = 16;
-    if (left < list.scrollLeft + pad) {
-      list.scrollLeft = Math.max(0, left - pad);
-    } else if (right > list.scrollLeft + list.clientWidth - pad) {
-      list.scrollLeft = right - list.clientWidth + pad;
-    }
+    const maxScroll = list.scrollWidth - list.clientWidth;
+    const start = activeItem.offsetLeft;
+    const end = start + activeItem.offsetWidth;
+    const fits = (pos: number) => start >= pos + pad - 1 && end <= pos + list.clientWidth - pad + 1;
+    if (fits(list.scrollLeft)) return;
+    const snaps = Array.from(list.children, (li) => Math.min(Math.max((li as HTMLElement).offsetLeft - pad, 0), maxScroll));
+    const target = snaps.find(fits) ?? Math.min(Math.max(start - pad, 0), maxScroll);
+    list.scrollLeft = target;
   }, [pathname]);
 
   return (
