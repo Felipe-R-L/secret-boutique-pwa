@@ -7,7 +7,17 @@ import { Plus, Star, Tags } from "lucide-react";
 import { ProductForm } from "@/components/admin/product-form";
 import { ProductImport } from "@/components/admin/product-import";
 import { Badge } from "@/components/ui/badge";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import {
+  AlertDialog,
+  AlertDialogAction,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from "@/components/ui/alert-dialog";
 import {
   Dialog,
   DialogContent,
@@ -69,6 +79,10 @@ export function ProductsAdminPanel({
   const [editingProductId, setEditingProductId] = useState<string | null>(null);
   const [newCategory, setNewCategory] = useState("");
   const [feedback, setFeedback] = useState("");
+  const [pendingDelete, setPendingDelete] = useState<{
+    id: string;
+    name: string;
+  } | null>(null);
   const [isPending, startTransition] = useTransition();
 
   const sortedCategories = useMemo(
@@ -326,8 +340,11 @@ export function ProductsAdminPanel({
                   type="button"
                   variant="outline"
                   size="sm"
-                  onClick={() => removeProduct(product.id)}
+                  onClick={() =>
+                    setPendingDelete({ id: product.id, name: product.name })
+                  }
                   disabled={isPending}
+                  aria-label={`Excluir ${product.name}`}
                 >
                   Excluir
                 </Button>
@@ -336,6 +353,36 @@ export function ProductsAdminPanel({
           </article>
         ))}
       </section>
+
+      <AlertDialog
+        open={pendingDelete !== null}
+        onOpenChange={(open) => {
+          if (!open) setPendingDelete(null);
+        }}
+      >
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Excluir produto?</AlertDialogTitle>
+            <AlertDialogDescription>
+              {pendingDelete
+                ? `“${pendingDelete.name}” sai da vitrine e do painel. Esta ação não pode ser desfeita.`
+                : null}
+            </AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Voltar</AlertDialogCancel>
+            <AlertDialogAction
+              className={buttonVariants({ variant: "destructive" })}
+              onClick={() => {
+                if (pendingDelete) removeProduct(pendingDelete.id);
+                setPendingDelete(null);
+              }}
+            >
+              Excluir produto
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
     </div>
   );
 }

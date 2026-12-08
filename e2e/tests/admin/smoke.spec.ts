@@ -103,8 +103,17 @@ test.describe("Admin · Produtos e estoque", () => {
       await page.goto("/admin/products")
       const card = productCard(page, editedName)
       await expect(card).toContainText("Em estoque (3)")
-      // Hoje exclui sem confirmação.
+      // Pede confirmação: "Voltar" mantém o produto; só "Excluir produto" apaga.
       await card.getByRole("button", { name: "Excluir" }).click()
+      let confirm = page.getByRole("alertdialog", { name: "Excluir produto?" })
+      await expect(confirm).toContainText(editedName)
+      await confirm.getByRole("button", { name: "Voltar" }).click()
+      await expect(confirm).toBeHidden()
+      await expect(card).toBeVisible()
+
+      await card.getByRole("button", { name: "Excluir" }).click()
+      confirm = page.getByRole("alertdialog", { name: "Excluir produto?" })
+      await confirm.getByRole("button", { name: "Excluir produto" }).click()
       await expect(page.getByText("Produto removido com sucesso.")).toBeVisible()
       await page.reload()
       await expect(productCard(page, editedName)).toHaveCount(0)

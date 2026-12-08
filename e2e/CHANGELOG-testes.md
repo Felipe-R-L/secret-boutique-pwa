@@ -428,3 +428,9 @@ font-mono passa a ser a mono do sistema. Classificação do crítico: "update-ba
 
 ## 2026-12-07 — kit/gestures › toque duplo (orquestrador)
 - O 2º toque duplo (voltar a 1×) falhou 1 vez sob a suíte inteira: o intervalo real entre os taps do Playwright passou da janela de 300 ms. O gesto de volta agora é repetido com `toPass` (até 8 s). A asserção continua a mesma (escala 1 depois do toque duplo); só o tempo do gesto sintético ficou tolerante.
+
+## 2026-12-08 — painel: Sair, Voltar para a loja e confirmação ao excluir produto
+- `admin/auth.spec.ts` › "botão Sair encerra a sessão": saiu de `test.fixme`, porque o painel agora tem o botão Sair (server action `signOutAdmin` com escopo local).
+- `admin/auth.spec.ts` › "Voltar para a loja leva à vitrine com rótulo visível": teste novo. No celular o atalho mostrava só o ícone; agora mostra "Loja" (e "Voltar para a loja" do `sm` para cima).
+- `admin/smoke.spec.ts` › excluir produto: deixa de esperar a exclusão imediata. Agora confere o diálogo "Excluir produto?", testa que "Voltar" mantém o produto e só então confirma.
+- Baselines `admin-*` (15) regeneradas com `--update-snapshots=all`. Só a barra do topo mudou (Loja e Sair com rótulo); a diferença ficava abaixo dos 2% de tolerância, mas a referência passa a mostrar o cabeçalho atual.
