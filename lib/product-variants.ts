@@ -109,3 +109,35 @@ export function getVariantDisplayLabel(variant: ProductVariant): string {
 
   return variant.sku.trim() || "Variante";
 }
+
+/**
+ * Quantas unidades ainda cabem na sacola para a linha (produto + variação):
+ * estoque da variação (ou do produto sem variações) menos o que já está na
+ * sacola. undefined = sem número de estoque, sem limite no cliente. O servidor
+ * continua conferindo no envio.
+ */
+export function getRemainingStock(
+  product: Product,
+  variant: ProductVariant | undefined,
+  cartItems: ReadonlyArray<{
+    product: { id: string };
+    variant?: { id: string } | null;
+    quantity: number;
+  }>,
+): number | undefined {
+  const stock = variant
+    ? variant.stock_quantity
+    : hasProductVariants(product)
+      ? undefined
+      : product.stock_quantity;
+  if (typeof stock !== "number") return undefined;
+  const variantId = variant?.id ?? null;
+  const inCart = cartItems.reduce(
+    (n, item) =>
+      item.product.id === product.id && (item.variant?.id ?? null) === variantId
+        ? n + item.quantity
+        : n,
+    0,
+  );
+  return Math.max(0, stock - inCart);
+}

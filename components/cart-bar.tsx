@@ -1,52 +1,62 @@
 "use client";
 
-import { formatCents } from "@/lib/money";
-import { useEffect, useState } from "react";
 import Link from "next/link";
-import { usePathname } from "next/navigation";
 import { ArrowRight, ShoppingBag } from "lucide-react";
-import { useCartStore } from "@/lib/store/cart-store";
+import { BottomDock } from "@/components/ui/bottom-dock";
+import { Price } from "@/components/ui/price";
+import { DockWhatsappButton } from "@/components/whatsapp-fab";
+import { useCartDock } from "@/hooks/use-cart-dock";
+import { formatCents } from "@/lib/money";
 
-const HIDDEN_PREFIXES = ["/cart", "/checkout", "/admin", "/auth"];
-
+/**
+ * Barra da sacola no celular/tablet (BottomDock): WhatsApp + "Ver sacola"
+ * com quantidade e total. Mesmas regras de antes: só com itens e fora de
+ * /cart, /checkout, /admin e /auth. Publica --dock-h (toasts ficam acima) e
+ * reserva esse espaço no fim da página para não cobrir o rodapé.
+ */
 export function CartBar() {
-  const pathname = usePathname();
-  const itemCount = useCartStore((state) => state.getItemCount());
-  const totalCents = useCartStore((state) => state.getTotalCents());
-  const [mounted, setMounted] = useState(false);
-
-  useEffect(() => {
-    setMounted(true);
-  }, []);
-
-  if (!mounted || itemCount === 0) return null;
-  if (HIDDEN_PREFIXES.some((prefix) => pathname.startsWith(prefix))) {
-    return null;
-  }
+  const { itemCount, totalCents, active, visible } = useCartDock();
+  const itemsLabel = `${itemCount} ${itemCount === 1 ? "item" : "itens"}`;
 
   return (
     <>
-      {/* Reserva o espaço da barra no fim da página para ela não cobrir o
-          rodapé quando a pessoa rola até o final. */}
-      <div aria-hidden className="h-24 lg:hidden" />
-      <div className="fixed inset-x-0 bottom-0 z-40 p-3 pb-[calc(0.75rem+env(safe-area-inset-bottom))] lg:hidden">
-        <Link
-          href="/cart"
-          className="flex h-14 items-center justify-between rounded-full bg-primary px-5 text-primary-foreground shadow-2xl shadow-primary/30 transition-transform active:scale-[0.98] animate-in slide-in-from-bottom-4 duration-300"
-        >
-          <span
-            className="flex items-center gap-2 text-sm font-semibold"
-            style={{ fontFamily: "Inter, sans-serif" }}
+      {active && (
+        <div aria-hidden className="h-(--dock-h) lg:hidden" />
+      )}
+      <BottomDock
+        hidden={!visible}
+        label="Sacola"
+        data-testid="cart-dock"
+        className="lg:hidden"
+      >
+        <div className="mx-auto flex min-h-16 max-w-3xl items-center gap-2.5 px-3 py-2.5">
+          <DockWhatsappButton />
+          <Link
+            href="/cart"
+            aria-label={`Ver sacola · ${itemsLabel} · ${formatCents(totalCents)}`}
+            className="flex h-12 min-w-0 flex-1 items-center justify-between gap-2 rounded-full bg-primary pl-4 pr-3 text-primary-foreground shadow-cta outline-none transition-transform duration-(--dur-fast) active:scale-[0.98] focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2"
           >
-            <ShoppingBag className="size-4" />
-            Ver carrinho · {itemCount} {itemCount === 1 ? "item" : "itens"}
-          </span>
-          <span className="flex items-center gap-2 font-sans text-base font-bold">
-            {formatCents(totalCents)}
-            <ArrowRight className="size-4" />
-          </span>
-        </Link>
-      </div>
+            <span className="flex min-w-0 items-center gap-2 text-[15px] font-semibold">
+              <span data-bag-target className="relative inline-flex shrink-0">
+                <ShoppingBag className="size-5" aria-hidden />
+                <span
+                  aria-hidden
+                  className="tnum absolute -right-2 -top-1.5 grid h-4 min-w-4 place-items-center rounded-full bg-brand px-1 text-[10px] font-bold leading-none text-background"
+                >
+                  {itemCount}
+                </span>
+              </span>
+              <span className="truncate pl-1">Ver sacola</span>
+              <span className="sr-only">· {itemsLabel}</span>
+            </span>
+            <span className="flex shrink-0 items-center gap-1.5">
+              <Price cents={totalCents} tone="inherit" size="md" />
+              <ArrowRight className="size-4" aria-hidden />
+            </span>
+          </Link>
+        </div>
+      </BottomDock>
     </>
   );
 }
+

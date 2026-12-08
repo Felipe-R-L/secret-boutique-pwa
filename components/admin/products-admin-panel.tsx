@@ -133,12 +133,12 @@ export function ProductsAdminPanel({
               Crie categorias aqui e depois use no cadastro dos produtos.
             </p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex w-full items-center gap-2 sm:w-auto">
             <input
               value={newCategory}
               onChange={(event) => setNewCategory(event.target.value)}
               placeholder="Nova categoria"
-              className="h-9 rounded-md border border-border bg-background px-3 text-sm"
+              className="h-9 min-w-0 flex-1 rounded-md border border-border bg-background px-3 text-sm"
             />
             <Button
               type="button"
@@ -173,7 +173,7 @@ export function ProductsAdminPanel({
         </div>
       </section>
 
-      <div className="flex items-center justify-between gap-3">
+      <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-base font-semibold">Produtos</h3>
           <p className="text-xs text-muted-foreground">
@@ -181,11 +181,11 @@ export function ProductsAdminPanel({
           </p>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
           <ProductImport categories={sortedCategories} />
           <Dialog open={createOpen} onOpenChange={setCreateOpen}>
             <DialogTrigger asChild>
-              <Button>
+              <Button size="sm">
                 <Plus className="size-4" />
                 Novo produto
               </Button>

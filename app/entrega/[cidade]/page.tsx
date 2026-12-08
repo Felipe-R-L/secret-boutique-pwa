@@ -22,7 +22,14 @@ import { cityPath } from "@/lib/storefront-paths";
 type Params = { params: Promise<{ cidade: string }> };
 
 export const revalidate = 300;
-export const dynamicParams = false;
+// dynamicParams precisa ser true mesmo com todas as cidades pré-geradas.
+// Com false, um revalidatePath("/", "layout") (nova avaliação, produto salvo
+// no admin) expira a tag do layout; o cache em arquivo do `next start` passa
+// a devolver "sem entrada" para estas páginas e o Next, sem fallback, joga
+// NoFallbackError: 404 em toda requisição até reiniciar o servidor. Com true
+// a página é refeita na hora (blocking) e volta ao cache. Cidade fora de
+// DELIVERY_ZONES continua 404 pelo notFound() abaixo.
+export const dynamicParams = true;
 export function generateStaticParams() {
   return DELIVERY_ZONES.map((zone) => ({ cidade: slugify(zone.city) }));
 }
@@ -106,12 +113,12 @@ export default async function CityDeliveryPage({ params }: Params) {
           ]}
         />
 
-        <section className="space-y-4" style={{ fontFamily: "Inter, sans-serif" }}>
-          <p className="inline-flex items-center gap-2 rounded-full bg-pastel-sage/30 px-4 py-2 text-sm font-medium text-secondary-foreground">
-            <MapPin className="size-4" />
+        <section className="space-y-3 md:space-y-4">
+          <p className="inline-flex items-center gap-1.5 rounded-full bg-pastel-sage/30 px-3 py-1 text-xs font-medium text-foreground md:text-sm">
+            <MapPin className="size-3.5 text-brand" aria-hidden />
             {zone.city}/{zone.state}
           </p>
-          <h1 className="font-sans text-3xl font-semibold leading-tight tracking-tight text-foreground md:text-5xl">
+          <h1 className="text-h1 text-balance text-foreground md:text-5xl md:leading-tight">
             Sex shop em {zone.city} com entrega discreta
           </h1>
           <p className="max-w-2xl text-base leading-relaxed text-muted-foreground md:text-lg">
@@ -121,10 +128,10 @@ export default async function CityDeliveryPage({ params }: Params) {
             {shippingSentence(zone)}.
           </p>
           <div className="flex flex-col gap-3 pt-2 sm:flex-row">
-            <Button asChild size="lg" className="h-12 rounded-full px-6">
+            <Button asChild size="lg">
               <Link href="/#catalog">Ver produtos</Link>
             </Button>
-            <Button asChild size="lg" variant="outline" className="h-12 rounded-full px-6">
+            <Button asChild size="lg" variant="secondary">
               <Link href="/como-funciona">Como funciona</Link>
             </Button>
           </div>
@@ -132,8 +139,7 @@ export default async function CityDeliveryPage({ params }: Params) {
 
         <section
           aria-labelledby="como-funciona-entrega"
-          className="mt-12 grid gap-4 md:grid-cols-3"
-          style={{ fontFamily: "Inter, sans-serif" }}
+          className="mt-10 grid gap-3 md:mt-12 md:grid-cols-3 md:gap-4"
         >
           <h2 id="como-funciona-entrega" className="sr-only">
             Como funciona a entrega em {zone.city}
@@ -155,9 +161,9 @@ export default async function CityDeliveryPage({ params }: Params) {
               text: "Sem logotipo nem descrição do conteúdo. Ninguém sabe o que tem dentro.",
             },
           ].map((item) => (
-            <div key={item.title} className="rounded-3xl border border-border/60 bg-card p-6">
-              <item.icon className="mb-3 size-6 text-primary" />
-              <h3 className="mb-1 font-sans text-lg font-semibold text-foreground">
+            <div key={item.title} className="rounded-3xl bg-card p-5 shadow-paper md:p-6">
+              <item.icon className="mb-3 size-6 text-brand" aria-hidden />
+              <h3 className="mb-1 text-[17px] font-semibold leading-6 text-foreground">
                 {item.title}
               </h3>
               <p className="text-sm leading-relaxed text-muted-foreground">{item.text}</p>
@@ -167,12 +173,11 @@ export default async function CityDeliveryPage({ params }: Params) {
 
         {isPickupCity && (
           <section
-            className="mt-6 flex gap-4 rounded-3xl bg-pastel-lavender/15 p-6"
-            style={{ fontFamily: "Inter, sans-serif" }}
+            className="mt-4 flex gap-4 rounded-3xl bg-pastel-lavender/20 p-5 md:mt-6 md:p-6"
           >
-            <KeyRound className="mt-1 size-6 shrink-0 text-primary" />
+            <KeyRound className="mt-1 size-6 shrink-0 text-brand" aria-hidden />
             <div>
-              <h2 className="mb-1 font-sans text-lg font-semibold text-foreground">
+              <h2 className="mb-1 text-h2 text-foreground">
                 Prefere retirar? É anônimo.
               </h2>
               <p className="text-sm leading-relaxed text-muted-foreground">
@@ -184,31 +189,25 @@ export default async function CityDeliveryPage({ params }: Params) {
         )}
 
         {highlights.length > 0 && (
-          <section aria-labelledby="destaques" className="mt-14">
-            <h2
-              id="destaques"
-              className="mb-5 font-sans text-2xl font-semibold text-foreground"
-            >
+          <section aria-labelledby="destaques" className="mt-12 md:mt-14">
+            <h2 id="destaques" className="mb-4 text-h2 text-foreground md:mb-5">
               Destaques da loja
             </h2>
             <ProductLinkGrid products={highlights} />
           </section>
         )}
 
-        <section aria-labelledby="perguntas" className="mt-14" style={{ fontFamily: "Inter, sans-serif" }}>
-          <h2
-            id="perguntas"
-            className="mb-5 font-sans text-2xl font-semibold text-foreground"
-          >
+        <section aria-labelledby="perguntas" className="mt-12 md:mt-14">
+          <h2 id="perguntas" className="mb-4 text-h2 text-foreground md:mb-5">
             Perguntas frequentes
           </h2>
-          <div className="divide-y divide-border rounded-3xl border border-border/60 bg-card">
+          <div className="divide-y divide-border rounded-3xl bg-card shadow-paper">
             {faq.map((item) => (
-              <details key={item.q} className="group p-5">
-                <summary className="cursor-pointer font-medium text-foreground">
+              <details key={item.q} className="group px-5 py-2">
+                <summary className="flex min-h-11 cursor-pointer items-center font-medium text-foreground">
                   {item.q}
                 </summary>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                <p className="mb-3 mt-1 text-sm leading-relaxed text-muted-foreground">
                   {item.a}
                 </p>
               </details>
@@ -217,14 +216,14 @@ export default async function CityDeliveryPage({ params }: Params) {
         </section>
 
         {otherZones.length > 0 && (
-          <p className="mt-10 text-sm text-muted-foreground" style={{ fontFamily: "Inter, sans-serif" }}>
+          <p className="mt-10 text-sm text-muted-foreground">
             Também entregamos em{" "}
             {otherZones.map((item, index) => (
               <span key={item.city}>
                 {index > 0 && " e "}
                 <Link
                   href={cityPath(item.city)}
-                  className="font-medium text-primary underline-offset-4 hover:underline"
+                  className="font-medium text-brand underline-offset-4 hover:underline"
                 >
                   {item.city}
                 </Link>

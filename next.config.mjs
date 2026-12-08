@@ -45,7 +45,15 @@ const nextConfig = {
         protocol: "https",
         hostname: "**.supabase.co",
       },
+      // Só para testes locais com o seed (e2e/seed). Produção nunca define
+      // SEED_LOCAL_IMAGES.
+      ...(process.env.SEED_LOCAL_IMAGES === "1"
+        ? [{ protocol: "http", hostname: "127.0.0.1", port: "54321" }]
+        : []),
     ],
+    ...(process.env.SEED_LOCAL_IMAGES === "1"
+      ? { dangerouslyAllowLocalIP: true }
+      : {}),
   },
   async redirects() {
     const legacyHost = [{ type: "host", value: LEGACY_HOST }];

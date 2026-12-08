@@ -5,6 +5,7 @@ import { Header } from "@/components/header";
 import { Footer } from "@/components/footer";
 import { ProductLinkGrid } from "@/components/product-link-card";
 import { PageBreadcrumb } from "@/components/storefront/page-breadcrumb";
+import { ScrollRow } from "@/components/ui/scroll-row";
 import { getCatalogData } from "@/lib/data/catalog";
 import { DELIVERY_AREA_LABEL } from "@/lib/delivery-zones";
 import { pageMetadata } from "@/lib/seo";
@@ -63,11 +64,11 @@ export default async function CategoryPage({ params }: Params) {
           ]}
         />
 
-        <header className="mb-8 space-y-3" style={{ fontFamily: "Inter, sans-serif" }}>
-          <h1 className="font-sans text-3xl font-semibold tracking-tight text-foreground md:text-4xl">
+        <header className="mb-6 space-y-2 md:mb-8 md:space-y-3">
+          <h1 className="text-h1 text-foreground md:text-4xl md:leading-tight">
             {category}
           </h1>
-          <p className="max-w-2xl leading-relaxed text-muted-foreground">
+          <p className="max-w-2xl text-sm leading-relaxed text-muted-foreground md:text-base">
             {products.length} {products.length === 1 ? "produto" : "produtos"}{" "}
             em {category.toLowerCase()}, escolhidos pela curadoria da loja.
             Compre sem cadastro, retire de forma anônima no JR Dallas Motel ou
@@ -78,25 +79,28 @@ export default async function CategoryPage({ params }: Params) {
         <ProductLinkGrid products={products} />
 
         {otherCategories.length > 0 && (
-          <nav aria-labelledby="outras-categorias" className="mt-14">
-            <h2
-              id="outras-categorias"
-              className="mb-4 font-sans text-xl font-semibold text-foreground"
-            >
+          <nav aria-labelledby="outras-categorias" className="mt-12 md:mt-14">
+            <h2 id="outras-categorias" className="mb-3 text-h2 text-foreground">
               Outras categorias
             </h2>
-            <ul className="flex flex-wrap gap-2" style={{ fontFamily: "Inter, sans-serif" }}>
+            {/* Fila com snap; 1º item a 16px da borda (gesto de voltar do iOS). */}
+            <ScrollRow
+              label="Outras categorias"
+              snap="proximity"
+              edgePadding={16}
+              gap={8}
+              className="-mx-4 md:-mx-6"
+            >
               {otherCategories.map((item) => (
-                <li key={item}>
-                  <Link
-                    href={categoryPath(item)}
-                    className="inline-flex min-h-11 items-center rounded-full border border-border px-4 text-sm text-foreground transition-colors hover:bg-accent/40"
-                  >
-                    {item}
-                  </Link>
-                </li>
+                <Link
+                  key={item}
+                  href={categoryPath(item)}
+                  className="inline-flex min-h-11 items-center whitespace-nowrap rounded-full bg-surface-raised px-4 text-sm font-medium text-foreground shadow-[inset_0_0_0_1px_var(--border-strong)] transition-shadow duration-(--dur-fast) hover:shadow-[inset_0_0_0_1px_var(--brand)]"
+                >
+                  {item}
+                </Link>
               ))}
-            </ul>
+            </ScrollRow>
           </nav>
         )}
       </main>

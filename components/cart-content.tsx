@@ -1,12 +1,17 @@
 "use client";
 
 import { formatCents } from "@/lib/money";
-import { useEffect, useMemo, useRef } from "react";
+import { useEffect, useMemo, useRef, useSyncExternalStore } from "react";
 import { trackEvent } from "@/lib/analytics/client";
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, ShoppingBag, ArrowRight, Plus } from "lucide-react";
+import { ArrowRight, BedDouble, Plus } from "lucide-react";
+import { AppBar, AppBarHomeLink } from "@/components/ui/app-bar";
 import { Button } from "@/components/ui/button";
+import { EmptyState } from "@/components/ui/empty-state";
+import { Price } from "@/components/ui/price";
+import { ScrollRow } from "@/components/ui/scroll-row";
+import { Skeleton } from "@/components/ui/skeleton";
 import { CartItem } from "@/components/cart-item";
 import { CheckoutForm } from "@/components/checkout-form";
 import {
@@ -18,16 +23,30 @@ import { getPrimaryProductImage } from "@/lib/product-images";
 import { hasProductVariants } from "@/lib/product-variants";
 import { showAddedToCartToast } from "@/components/cart-toast";
 import { useAgeModeStore } from "@/lib/store/age-mode-store";
+import { useSavedRoom } from "@/lib/room-session";
 
 interface CartContentProps {
   products: Product[];
 }
 
+/** A sacola já foi lida do sessionStorage? (evita piscar "vazia" ao abrir). */
+function useCartHydrated() {
+  return useSyncExternalStore(
+    (onChange) => useCartStore.persist.onFinishHydration(onChange),
+    () => useCartStore.persist.hasHydrated(),
+    () => false,
+  );
+}
+
 export function CartContent({ products }: CartContentProps) {
+  const hydrated = useCartHydrated();
   const items = useCartStore((state) => state.items);
   const getTotalCents = useCartStore((state) => state.getTotalCents);
+  const itemCount = useCartStore((state) => state.getItemCount());
+  const subtotalCents = useCartStore((state) => state.getTotalCents());
   const addItem = useCartStore((state) => state.addItem);
   const isAdultMode = useAgeModeStore((state) => state.mode === "adult");
+  const savedRoom = useSavedRoom();
 
   // Uma vez por visita ao carrinho, já com o carrinho reidratado.
   const cartViewTracked = useRef(false);
@@ -40,8 +59,13 @@ export function CartContent({ products }: CartContentProps) {
     });
   }, [items, getTotalCents]);
 
+  const productsById = useMemo(
+    () => new Map(products.map((product) => [product.id, product])),
+    [products],
+  );
+
   // Sugestões: produtos fora do carrinho, em estoque e sem variantes (para o
-  // "Adicionar" funcionar em um clique). Mesma categoria dos itens primeiro.
+  // "Pôr na sacola" funcionar em um toque). Mesma categoria dos itens primeiro.
   const suggestions = useMemo(() => {
     if (items.length === 0) return [];
 
@@ -64,133 +88,143 @@ export function CartContent({ products }: CartContentProps) {
     ].slice(0, 6);
   }, [products, items, isAdultMode]);
 
-  return (
-    <div className="min-h-screen bg-background">
-      <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60">
-        <div className="flex h-14 items-center gap-3 px-4">
-          <Button variant="ghost" size="icon" asChild>
-            <Link href="/" aria-label="Voltar">
-              <ArrowLeft className="size-5" />
-            </Link>
-          </Button>
-          <h1 className="text-lg font-semibold text-foreground">Carrinho</h1>
-          {items.length > 0 && (
-            <span
-              className="ml-auto rounded-full bg-primary/10 px-3 py-1 text-xs font-medium text-primary"
-              style={{ fontFamily: "Inter, sans-serif" }}
-            >
-              {items.length} {items.length === 1 ? "item" : "itens"} •{" "}
-              {formatCents(getTotalCents())}
-            </span>
-          )}
+  const bag = (
+    <section aria-labelledby="bag-title" className="space-y-3">
+      <div className="flex flex-wrap items-baseline justify-between gap-x-3 gap-y-1">
+        <h2 id="bag-title" className="text-h2 text-foreground">
+          Na sacola
+        </h2>
+        <p
+          data-testid="bag-summary"
+          className="tnum text-sm font-medium text-muted-foreground"
+        >
+          {itemCount} {itemCount === 1 ? "item" : "itens"} ·{" "}
+          {formatCents(subtotalCents)}
+        </p>
+      </div>
+      {savedRoom && (
+        <p className="flex items-center gap-2 rounded-full bg-accent/50 px-3 py-2 text-sm text-foreground">
+          <BedDouble className="size-4 shrink-0 text-brand" aria-hidden="true" />
+          <span>
+            Entregamos no quarto <strong className="font-semibold">{savedRoom}</strong>
+            <span className="text-muted-foreground"> · pague na entrega</span>
+          </span>
+        </p>
+      )}
+      <ul className="space-y-3" aria-label="Itens na sacola">
+        {items.map((item) => (
+          <li key={getCartItemKey(item.product.id, item.variant?.id)}>
+            <CartItem
+              item={item}
+              currentProduct={productsById.get(item.product.id)}
+            />
+          </li>
+        ))}
+      </ul>
+    </section>
+  );
+
+  // Cross-sell depois do formulário: quem tocou em "Ver sacola" quer fechar
+  // o pedido; as sugestões ficam como "leve junto" no fim.
+  const crossSell =
+    suggestions.length > 0 ? (
+      <section aria-label="Sugestões de produtos" className="space-y-3">
+        <div className="flex items-center justify-between gap-3">
+          <h2 className="text-[17px] font-semibold leading-6 text-foreground">
+            Você também pode gostar
+          </h2>
+          <Link
+            href="/"
+            className="inline-flex min-h-11 shrink-0 items-center whitespace-nowrap text-sm font-medium text-brand underline-offset-4 hover:underline"
+          >
+            Ver catálogo
+          </Link>
         </div>
-      </header>
-
-      <main className="mx-auto w-full max-w-4xl p-4 md:px-6 md:py-6 lg:max-w-6xl">
-        {items.length === 0 ? (
-          <div className="flex flex-col items-center justify-center py-16 text-center">
-            <div className="mb-4 flex size-20 items-center justify-center rounded-full bg-pastel-lavender/20">
-              <ShoppingBag className="size-9 text-muted-foreground" />
-            </div>
-            <h2 className="text-lg font-medium text-foreground">
-              Carrinho vazio
-            </h2>
-            <p
-              className="mt-1 text-sm text-muted-foreground"
-              style={{ fontFamily: "Inter, sans-serif" }}
+        <ScrollRow
+          label="Sugestões"
+          edgePadding={16}
+          className="-mx-4 md:-mx-6 lg:mx-0"
+          itemClassName="w-36 lg:w-44"
+        >
+          {suggestions.map((product) => (
+            <div
+              key={product.id}
+              className="overflow-hidden rounded-card bg-surface shadow-paper"
             >
-              Adicione produtos para continuar
-            </p>
-            <Button asChild className="mt-6 h-12 rounded-full px-6">
-              <Link href="/">
-                Explorar Catálogo
-                <ArrowRight className="ml-2 size-4" />
-              </Link>
-            </Button>
-          </div>
-        ) : (
-          // Celular: itens → sugestões compactas → checkout, sem empurrar o
-          // formulário para baixo. Desktop: checkout fixo na coluna da direita.
-          <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_26rem] lg:items-start lg:gap-10">
-            <div className="min-w-0 space-y-8">
-              <div className="space-y-3">
-                {items.map((item) => (
-                  <CartItem
-                    key={getCartItemKey(item.product.id, item.variant?.id)}
-                    item={item}
-                  />
-                ))}
+              <div className="relative aspect-square bg-muted-surface">
+                <Image
+                  src={getPrimaryProductImage(product)}
+                  alt=""
+                  fill
+                  className="object-cover"
+                  sizes="(max-width: 1024px) 144px, 176px"
+                />
               </div>
-
-              {/* Cross-sell em fileira com rolagem lateral */}
-              {suggestions.length > 0 && (
-                <section aria-label="Sugestões de produtos">
-                  <div className="mb-3 flex items-baseline justify-between gap-3">
-                    <h2 className="text-sm font-semibold text-foreground">
-                      Você também pode gostar
-                    </h2>
-                    <Link
-                      href="/"
-                      className="-my-2 py-2 text-sm font-medium text-primary underline-offset-4 hover:underline"
-                      style={{ fontFamily: "Inter, sans-serif" }}
-                    >
-                      Ver catálogo
-                    </Link>
-                  </div>
-                  <div className="-mx-4 flex snap-x snap-mandatory scroll-px-4 gap-3 overflow-x-auto px-4 pb-2 md:-mx-6 md:scroll-px-6 md:px-6 lg:mx-0 lg:grid lg:grid-cols-3 lg:overflow-visible lg:px-0">
-                    {suggestions.map((product) => (
-                      <div
-                        key={product.id}
-                        className="w-36 shrink-0 snap-start overflow-hidden rounded-2xl border border-border bg-card lg:w-auto"
-                      >
-                        <div className="relative aspect-square bg-muted">
-                          <Image
-                            src={getPrimaryProductImage(product)}
-                            alt={product.name}
-                            fill
-                            className="object-cover"
-                            sizes="(max-width: 1024px) 144px, 220px"
-                          />
-                        </div>
-                        <div className="space-y-2 p-2.5">
-                          <p
-                            className="line-clamp-2 min-h-8 text-xs font-medium leading-snug text-foreground"
-                            style={{ fontFamily: "Inter, sans-serif" }}
-                          >
-                            {product.name}
-                          </p>
-                          <div className="flex items-center justify-between gap-1">
-                            <span className="font-sans text-sm font-semibold text-foreground">
-                              {formatCents(product.price_cents)}
-                            </span>
-                            <Button
-                              size="icon-sm"
-                              className="relative size-9 shrink-0 rounded-full after:absolute after:-inset-1 after:content-['']"
-                              aria-label={`Adicionar ${product.name} ao carrinho`}
-                              onClick={() => {
-                                addItem(product);
-                                showAddedToCartToast(product.name);
-                              }}
-                            >
-                              <Plus className="size-4" />
-                            </Button>
-                          </div>
-                        </div>
-                      </div>
-                    ))}
-                  </div>
-                </section>
-              )}
+              <div className="space-y-2 p-2.5">
+                <p className="line-clamp-2 min-h-8 text-xs font-medium leading-snug text-foreground">
+                  {product.name}
+                </p>
+                <div className="flex items-center justify-between gap-1">
+                  <Price cents={product.price_cents} size="sm" />
+                  <Button
+                    size="icon"
+                    variant="secondary"
+                    className="shrink-0"
+                    aria-label={`Pôr ${product.name} na sacola`}
+                    onClick={() => {
+                      addItem(product);
+                      showAddedToCartToast(product.name);
+                    }}
+                  >
+                    <Plus className="size-4" aria-hidden="true" />
+                  </Button>
+                </div>
+              </div>
             </div>
+          ))}
+        </ScrollRow>
+      </section>
+    ) : null;
 
-            <div className="lg:sticky lg:top-20 lg:rounded-3xl lg:border lg:border-border lg:bg-card lg:p-6">
-              <CheckoutForm
-                onSuccess={() => {
-                  // handled by checkout form navigation
-                }}
-              />
-            </div>
+  return (
+    <div className="min-h-dvh bg-background">
+      <AppBar title="Sacola" backHref="/" actions={<AppBarHomeLink />} innerClassName="max-w-4xl md:px-3 lg:max-w-6xl" />
+
+      <main className="mx-auto w-full max-w-4xl px-4 pb-8 pt-5 md:px-6 lg:max-w-6xl">
+        {/* Sai no HTML do servidor junto com o esqueleto e fica nos dois
+            casos (com itens e vazia): a sacola mora no sessionStorage e só
+            aparece depois da hidratação. Sem um texto grande já na 1ª
+            pintura, o LCP ficava na hidratação (2,26 s com itens, 2,2 s
+            vazia). O texto vale para os dois estados. */}
+        <p className="mb-4 max-w-2xl text-[15px] leading-6 text-muted-foreground">
+          Sem cadastro e em embalagem discreta, do jeito que você preferir
+          receber.
+        </p>
+        {!hydrated ? (
+          <div
+            data-testid="cart-skeleton"
+            className="space-y-3"
+            aria-busy="true"
+            aria-label="Carregando a sacola"
+          >
+            <Skeleton className="h-7 w-40" />
+            <Skeleton className="h-28 w-full rounded-card" />
+            <Skeleton className="h-28 w-full rounded-card" />
           </div>
+        ) : items.length === 0 ? (
+          <EmptyState
+            title="Sacola vazia, por enquanto."
+            action={
+              <Button asChild size="lg">
+                <Link href="/">
+                  Explorar catálogo
+                  <ArrowRight aria-hidden="true" />
+                </Link>
+              </Button>
+            }
+          />
+        ) : (
+          <CheckoutForm before={bag} after={crossSell} />
         )}
       </main>
     </div>

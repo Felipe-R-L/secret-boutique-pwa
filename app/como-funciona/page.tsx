@@ -10,6 +10,7 @@ import {
   Eye,
   EyeOff,
   ExternalLink,
+  ChevronDown,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import Image from "next/image";
@@ -36,7 +37,7 @@ const steps = [
     title: "Escolha seus produtos",
     description:
       "Navegue pelo catálogo e adicione ao carrinho os produtos que desejar. Sem cadastro, sem dados pessoais.",
-    color: "bg-pastel-rose",
+    color: "bg-pastel-rose/60",
   },
   {
     icon: CreditCard,
@@ -44,7 +45,7 @@ const steps = [
     title: "Finalize o pedido",
     description:
       "Pague no cartão ou em dinheiro quando receber, sem informar nenhum dado. Se preferir, pague na hora via Pix.",
-    color: "bg-pastel-lavender",
+    color: "bg-pastel-lavender/60",
   },
   {
     icon: KeyRound,
@@ -52,15 +53,35 @@ const steps = [
     title: "Receba seu código",
     description:
       "Você recebe um número de pedido único e anônimo. Este código é a sua única forma de retirar o produto.",
-    color: "bg-pastel-sage",
+    color: "bg-pastel-sage/70",
   },
   {
     icon: Package,
     number: "04",
     title: "Retire ou receba em casa",
-    description:
-      `Apresente apenas o código no Dallas Motel em Pitangueiras — ou receba em casa por motoboy em ${DELIVERY_AREA_LABEL}. Embalagem neutra, sem identificação.`,
-    color: "bg-pastel-peach",
+    description: `Apresente apenas o código no Dallas Motel em Pitangueiras — ou receba em casa por motoboy em ${DELIVERY_AREA_LABEL}. Embalagem neutra, sem identificação.`,
+    color: "bg-pastel-peach/70",
+  },
+];
+
+const privacy = [
+  {
+    icon: EyeOff,
+    title: "Mínimo de dados",
+    text: "Só nome e email, para o pedido e o comprovante. O CPF vai direto para o gateway de pagamento e não fica guardado.",
+    tone: "bg-pastel-rose/20",
+  },
+  {
+    icon: KeyRound,
+    title: "Código é único",
+    text: "Seu número de pedido é a única forma de retirar. Não compartilhe com ninguém.",
+    tone: "bg-pastel-lavender/20",
+  },
+  {
+    icon: Eye,
+    title: "Embalagem neutra",
+    text: "Todos os produtos são entregues em embalagem sem identificação.",
+    tone: "bg-pastel-sage/25",
   },
 ];
 
@@ -96,7 +117,7 @@ export default function ComoFuncionaPage() {
     <div className="min-h-screen bg-background">
       <Header />
 
-      <main>
+      <main className="px-safe">
         {/* Hero */}
         <section className="relative overflow-hidden">
           {/* Imagem de fundo (Unsplash, uso livre), servida pelo próprio site */}
@@ -108,118 +129,99 @@ export default function ComoFuncionaPage() {
             sizes="100vw"
             className="object-cover"
           />
-          {/* Readability overlay — strongest behind the centered text */}
+          {/* Véu creme para leitura: mais forte atrás do texto centralizado */}
           <div className="absolute inset-0 bg-gradient-to-b from-background/75 via-background/88 to-background/72" />
-          {/* Decorative blobs */}
-          <div className="absolute -left-20 -top-20 size-64 rounded-full bg-pastel-rose/15 blur-3xl" />
-          <div className="absolute -bottom-20 -right-20 size-64 rounded-full bg-pastel-lavender/15 blur-3xl" />
 
-          <div className="relative mx-auto max-w-4xl px-4 py-16 text-center md:px-6 md:py-24">
-            <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-pastel-sage/30 px-4 py-2 text-sm font-medium text-secondary-foreground">
-              <Shield className="size-4" />
-              <span>Privacidade Total</span>
-            </div>
-            <h1 className="font-sans text-3xl font-semibold leading-tight tracking-tight text-foreground md:text-4xl lg:text-5xl">
-              Como funciona a{" "}<br />
-              <span className="text-primary">retirada anônima</span>
+          <div className="relative mx-auto max-w-3xl px-4 py-12 text-center md:px-6 md:py-20">
+            <p className="mb-4 inline-flex items-center gap-1.5 rounded-full bg-pastel-sage/40 px-3 py-1 text-xs font-medium text-foreground md:text-sm">
+              <Shield className="size-3.5 text-brand" aria-hidden />
+              Privacidade total
+            </p>
+            <h1 className="text-h1 text-balance text-foreground md:text-4xl md:leading-tight lg:text-5xl">
+              {/* Quebra fixa: sem ela a troca da fonte mudava o título de 1
+                  para 2 linhas no desktop (CLS 0,05). */}
+              Como funciona a<br /> <em>retirada anônima</em>
             </h1>
-            <p
-              className="mx-auto mt-4 max-w-xl text-base text-muted-foreground md:text-lg"
-              style={{ fontFamily: "Inter, sans-serif" }}
-            >
+            <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg">
               Compre com total privacidade. Pedimos apenas o essencial — seu
               código é a única coisa que você precisa para retirar.
             </p>
-            <Button size="lg" className="mt-6 h-12 rounded-full px-6" asChild>
+            <Button size="lg" className="mt-6" asChild>
               <Link href="/#catalog">Explorar Produtos</Link>
             </Button>
           </div>
         </section>
 
-        {/* Steps */}
-        <section className="mx-auto max-w-5xl px-4 py-12 md:px-6 md:py-20">
-          <h2 className="sr-only">Passo a passo da compra</h2>
-          <div className="grid gap-6 md:grid-cols-2 lg:gap-8">
+        {/* Passo a passo */}
+        <section
+          aria-labelledby="passos"
+          className="mx-auto max-w-5xl px-4 py-10 md:px-6 md:py-16"
+        >
+          <h2 id="passos" className="sr-only">
+            Passo a passo da compra
+          </h2>
+          <ol className="grid gap-3 md:grid-cols-2 md:gap-4">
             {steps.map((step) => (
-              <div
+              <li
                 key={step.number}
-                className="group relative overflow-hidden rounded-3xl border border-border/50 bg-card p-6 transition-all duration-300 hover:border-primary/20 hover:shadow-xl hover:shadow-primary/5 md:p-8"
+                className="rounded-card bg-surface p-5 shadow-paper md:p-6"
               >
-                <div className="mb-4 flex items-center gap-4">
-                  <div
-                    className={`flex size-14 items-center justify-center rounded-2xl ${step.color}`}
+                <div className="mb-3 flex items-center gap-3">
+                  <span
+                    aria-hidden
+                    className={`grid h-14 w-12 place-items-center rounded-arch-sm text-brand ${step.color}`}
                   >
-                    <step.icon className="size-6 text-foreground/80" />
-                  </div>
-                  <span className="font-sans text-4xl font-bold text-border">
+                    <step.icon className="size-6" />
+                  </span>
+                  <span
+                    aria-hidden
+                    className="font-display text-3xl font-medium text-muted-foreground/50 tnum"
+                  >
                     {step.number}
                   </span>
                 </div>
-                <h3 className="mb-2 font-sans text-xl font-semibold text-foreground">
+                <h3 className="mb-1 text-[17px] font-semibold leading-6 text-foreground">
                   {step.title}
                 </h3>
-                <p
-                  className="text-sm leading-relaxed text-muted-foreground"
-                  style={{ fontFamily: "Inter, sans-serif" }}
-                >
+                <p className="text-sm leading-relaxed text-muted-foreground">
                   {step.description}
                 </p>
-              </div>
+              </li>
             ))}
-          </div>
+          </ol>
         </section>
 
-        {/* Schedule visual */}
+        {/* Horário */}
         <section className="bg-gradient-to-b from-background to-pastel-lavender/10">
-          <div className="mx-auto max-w-4xl px-4 py-16 md:px-6 md:py-24">
-            <div className="rounded-3xl border border-border/50 bg-card p-6 md:p-10">
-              <div className="flex flex-col items-center gap-8 md:flex-row">
-                {/* Clock visual */}
+          <div className="mx-auto max-w-4xl px-4 py-10 md:px-6 md:py-16">
+            <div className="rounded-card bg-surface p-5 shadow-paper md:p-10">
+              <div className="flex flex-col items-center gap-6 md:flex-row md:gap-8">
                 <div className="flex shrink-0 flex-col items-center gap-3">
-                  <div className="relative flex size-32 items-center justify-center rounded-full bg-gradient-to-br from-pastel-peach to-pastel-rose md:size-40">
-                    <Clock className="size-12 text-foreground/60 md:size-16" />
+                  <div
+                    aria-hidden
+                    className="flex size-28 items-center justify-center rounded-full bg-gradient-to-br from-pastel-peach to-pastel-rose md:size-36"
+                  >
+                    <Clock className="size-11 text-brand md:size-14" />
                   </div>
-                  <div className="flex items-center gap-2 rounded-full bg-pastel-sage/40 px-4 py-2">
-                    <span
-                      className="text-sm font-semibold text-secondary-foreground"
-                      style={{ fontFamily: "Inter, sans-serif" }}
-                    >
-                      Todos os dias
-                    </span>
-                  </div>
+                  <p className="rounded-full bg-pastel-sage/40 px-3 py-1 text-sm font-semibold text-foreground">
+                    Todos os dias
+                  </p>
                 </div>
 
-                {/* Schedule info */}
-                <div className="flex-1 text-center md:text-left">
-                  <h2 className="mb-3 font-sans text-2xl font-semibold text-foreground md:text-3xl">
-                    Horário de Retirada
+                <div className="min-w-0 flex-1 text-center md:text-left">
+                  <h2 className="mb-3 text-h2 text-foreground md:text-3xl md:leading-tight">
+                    Horário de retirada
                   </h2>
                   <div className="mb-4 flex items-center justify-center gap-3 md:justify-start">
-                    <div className="rounded-xl bg-primary/10 px-4 py-3">
-                      <span className="font-sans text-2xl font-bold text-primary">
-                        14h
-                      </span>
-                    </div>
-                    <div className="flex flex-col items-center">
-                      <div className="h-0.5 w-8 bg-primary/30" />
-                      <span
-                        className="my-1 text-xs text-muted-foreground"
-                        style={{ fontFamily: "Inter, sans-serif" }}
-                      >
-                        até
-                      </span>
-                      <div className="h-0.5 w-8 bg-primary/30" />
-                    </div>
-                    <div className="rounded-xl bg-primary/10 px-4 py-3">
-                      <span className="font-sans text-2xl font-bold text-primary">
-                        5h
-                      </span>
-                    </div>
+                    <span className="rounded-lg bg-pastel-rose/40 px-4 py-2 font-display text-2xl font-medium text-brand tnum">
+                      14h
+                    </span>
+                    <span className="text-sm text-muted-foreground">até</span>
+                    <span className="rounded-lg bg-pastel-rose/40 px-4 py-2 font-display text-2xl font-medium text-brand tnum">
+                      5h
+                    </span>
                   </div>
-                  <p
-                    className="text-sm leading-relaxed text-muted-foreground"
-                    style={{ fontFamily: "Inter, sans-serif" }}
-                  >
+                  <p className="text-sm leading-relaxed text-muted-foreground">
                     A retirada funciona todos os dias, incluindo finais de
                     semana e feriados. Basta apresentar seu código de pedido —
                     nenhum documento é necessário.
@@ -230,78 +232,57 @@ export default function ComoFuncionaPage() {
           </div>
         </section>
 
-        {/* Privacy section */}
-        <section className="mx-auto max-w-4xl px-4 py-12 md:px-6 md:py-20">
-          <div className="mb-10 text-center">
-            <h2 className="font-sans text-2xl font-semibold text-foreground md:text-3xl">
-              Sua privacidade é{" "}
-              <span className="text-primary">inegociável</span>
-            </h2>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-3 md:gap-6">
-            <div className="rounded-2xl bg-pastel-rose/20 p-6 text-center">
-              <EyeOff className="mx-auto mb-3 size-8 text-foreground/60" />
-              <h3 className="mb-1 font-sans text-base font-semibold text-foreground">
-                Mínimo de dados
-              </h3>
-              <p
-                className="text-sm text-muted-foreground"
-                style={{ fontFamily: "Inter, sans-serif" }}
+        {/* Privacidade */}
+        <section
+          aria-labelledby="privacidade"
+          className="mx-auto max-w-4xl px-4 py-10 md:px-6 md:py-16"
+        >
+          <h2
+            id="privacidade"
+            className="mb-6 text-center text-h2 text-balance text-foreground md:mb-8 md:text-3xl md:leading-tight"
+          >
+            Sua privacidade é <em>inegociável</em>
+          </h2>
+          <div className="grid gap-3 md:grid-cols-3 md:gap-4">
+            {privacy.map((item) => (
+              <div
+                key={item.title}
+                className={`rounded-card p-5 text-center md:p-6 ${item.tone}`}
               >
-                Só nome e email, para o pedido e o comprovante. O CPF vai
-                direto para o gateway de pagamento e não fica guardado.
-              </p>
-            </div>
-            <div className="rounded-2xl bg-pastel-lavender/20 p-6 text-center">
-              <KeyRound className="mx-auto mb-3 size-8 text-foreground/60" />
-              <h3 className="mb-1 font-sans text-base font-semibold text-foreground">
-                Código é único
-              </h3>
-              <p
-                className="text-sm text-muted-foreground"
-                style={{ fontFamily: "Inter, sans-serif" }}
-              >
-                Seu número de pedido é a única forma de retirar. Não compartilhe
-                com ninguém.
-              </p>
-            </div>
-            <div className="rounded-2xl bg-pastel-sage/20 p-6 text-center">
-              <Eye className="mx-auto mb-3 size-8 text-foreground/60" />
-              <h3 className="mb-1 font-sans text-base font-semibold text-foreground">
-                Embalagem neutra
-              </h3>
-              <p
-                className="text-sm text-muted-foreground"
-                style={{ fontFamily: "Inter, sans-serif" }}
-              >
-                Todos os produtos são entregues em embalagem sem identificação.
-              </p>
-            </div>
+                <item.icon className="mx-auto mb-3 size-7 text-brand" aria-hidden />
+                <h3 className="mb-1 text-[17px] font-semibold leading-6 text-foreground">
+                  {item.title}
+                </h3>
+                <p className="text-sm leading-relaxed text-muted-foreground">
+                  {item.text}
+                </p>
+              </div>
+            ))}
           </div>
         </section>
 
         {/* Perguntas frequentes — respostas curtas e autocontidas */}
         <section
           aria-labelledby="faq"
-          className="mx-auto max-w-3xl px-4 pb-12 md:px-6 md:pb-20"
+          className="mx-auto max-w-3xl px-4 pb-10 md:px-6 md:pb-16"
         >
           <h2
             id="faq"
-            className="mb-6 text-center font-sans text-2xl font-semibold text-foreground md:text-3xl"
+            className="mb-4 text-center text-h2 text-foreground md:mb-6 md:text-3xl md:leading-tight"
           >
             Perguntas frequentes
           </h2>
-          <div
-            className="divide-y divide-border rounded-3xl border border-border/60 bg-card"
-            style={{ fontFamily: "Inter, sans-serif" }}
-          >
+          <div className="divide-y divide-border rounded-card bg-surface shadow-paper">
             {faq.map((item) => (
-              <details key={item.q} className="p-5">
-                <summary className="cursor-pointer font-medium text-foreground">
+              <details key={item.q} className="group px-5 py-2">
+                <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-3 font-medium text-foreground [&::-webkit-details-marker]:hidden">
                   {item.q}
+                  <ChevronDown
+                    className="size-4 shrink-0 text-muted-foreground transition-transform duration-(--dur-fast) group-open:rotate-180"
+                    aria-hidden
+                  />
                 </summary>
-                <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+                <p className="mb-3 mt-1 text-sm leading-relaxed text-muted-foreground">
                   {item.a}
                 </p>
               </details>
@@ -309,35 +290,27 @@ export default function ComoFuncionaPage() {
           </div>
         </section>
 
-        {/* Dallas CTA */}
-        <section className="border-t border-border/50 bg-card">
-          <div className="mx-auto max-w-4xl px-4 py-12 text-center md:px-6 md:py-16">
-            <h2 className="mb-2 font-sans text-xl font-semibold text-foreground md:text-2xl">
+        {/* Ponto de retirada */}
+        <section className="border-t border-border/60 bg-surface">
+          <div className="mx-auto max-w-3xl px-4 py-10 text-center md:px-6 md:py-14">
+            <h2 className="mb-2 text-h2 text-foreground">
               Dallas Motel — Pitangueiras, SP
             </h2>
-            <p
-              className="mx-auto mb-6 max-w-lg text-sm text-muted-foreground"
-              style={{ fontFamily: "Inter, sans-serif" }}
-            >
+            <p className="mx-auto mb-6 max-w-lg text-sm leading-relaxed text-muted-foreground">
               Tradição e discrição. O ponto de retirada da Secret Boutique.
             </p>
-            <div className="flex flex-col items-center gap-3 sm:flex-row sm:justify-center">
-              <Button size="lg" className="h-12 rounded-full px-6" asChild>
+            <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:items-center sm:justify-center">
+              <Button size="lg" asChild>
                 <Link href="/">Explorar Produtos</Link>
               </Button>
-              <Button
-                variant="outline"
-                size="lg"
-                className="h-12 rounded-full px-6"
-                asChild
-              >
+              <Button variant="secondary" size="lg" asChild>
                 <a
                   href="https://www.jrdallasmotel.com.br"
                   target="_blank"
                   rel="noopener noreferrer"
                 >
                   Conhecer o Dallas
-                  <ExternalLink className="ml-2 size-4" />
+                  <ExternalLink aria-hidden />
                 </a>
               </Button>
             </div>

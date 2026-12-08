@@ -1,5 +1,6 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
+import { Store } from "lucide-react";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { AuditTracker } from "@/components/admin/audit-tracker";
 import { Button } from "@/components/ui/button";
@@ -24,27 +25,43 @@ export default async function AdminLayout({
   }
 
   return (
-    <div className="min-h-screen bg-background print:min-h-0 print:bg-white">
+    <div className="min-h-dvh bg-background print:min-h-0 print:bg-white">
       <AuditTracker />
-      <header className="sticky top-0 z-40 border-b border-border bg-background/95 px-4 py-4 backdrop-blur md:px-6 print:hidden">
-        <div className="mx-auto flex w-full max-w-7xl flex-col gap-4 md:flex-row md:items-center md:justify-between">
-          <div className="space-y-1">
-            <h1 className="text-2xl font-semibold">Painel Administrativo</h1>
-            <p className="text-xs text-muted-foreground">
-              {context.email} ({context.role})
-            </p>
-          </div>
+      {/* Cabeçalho compacto: uma barra de 56px (título, conta e loja) e a fila
+          de abas que rola na horizontal. Na recepção o celular é a ferramenta
+          de trabalho, então o topo não pode comer a tela. */}
+      <header
+        data-testid="admin-header"
+        className="sticky top-0 z-40 border-b border-border bg-background/95 pt-safe backdrop-blur print:hidden"
+      >
+        <div className="mx-auto w-full max-w-7xl">
+          <div className="flex h-14 items-center gap-3 pl-[max(1rem,var(--safe-left))] pr-[max(0.5rem,var(--safe-right))] md:px-6">
+            <div className="min-w-0 flex-1">
+              <h1 className="truncate font-display text-lg leading-6">
+                Painel
+              </h1>
+              <p className="truncate text-xs text-muted-foreground">
+                {context.email} ({context.role})
+              </p>
+            </div>
 
-          <div className="flex items-center gap-3">
-            <AdminNav role={context.role} />
-            <Button asChild variant="outline" size="sm">
-              <Link href="/">Voltar para loja</Link>
+            <Button
+              asChild
+              variant="ghost"
+              className="min-w-11 shrink-0 px-3 text-muted-foreground has-[>svg]:px-3"
+            >
+              <Link href="/" aria-label="Voltar para a loja">
+                <Store aria-hidden />
+                <span className="hidden sm:inline">Ver loja</span>
+              </Link>
             </Button>
           </div>
+
+          <AdminNav role={context.role} />
         </div>
       </header>
 
-      <main className="mx-auto w-full max-w-7xl p-4 md:p-6 print:max-w-none print:p-0">
+      <main className="mx-auto w-full max-w-7xl pl-[max(1rem,var(--safe-left))] pr-[max(1rem,var(--safe-right))] pb-[max(1rem,var(--safe-bottom))] pt-4 md:p-6 print:max-w-none print:p-0">
         {children}
       </main>
     </div>

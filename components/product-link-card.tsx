@@ -2,6 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { AdultContentBlur } from "@/components/adult-content-blur";
 import { HiddenInSfw, SfwEmptyNotice } from "@/components/hidden-in-sfw";
+import { ScrollRow } from "@/components/ui/scroll-row";
 import { formatCents } from "@/lib/money";
 import { getPrimaryProductImage } from "@/lib/product-images";
 import { hasProductVariants } from "@/lib/product-variants";
@@ -18,7 +19,7 @@ export function ProductLinkCard({ product }: { product: Product }) {
   return (
     <Link
       href={href}
-      className="group flex h-full flex-col overflow-hidden rounded-3xl bg-card ring-1 ring-border/50 transition-all duration-300 hover:shadow-xl hover:shadow-primary/5 hover:ring-primary/20"
+      className="group flex h-full flex-col overflow-hidden rounded-3xl bg-card ring-1 ring-border/50 transition-all duration-300 hover:shadow-xl hover:shadow-primary/5 hover:ring-brand/20"
     >
       <AdultContentBlur
         isAdult={isAdult}
@@ -38,15 +39,13 @@ export function ProductLinkCard({ product }: { product: Product }) {
       <div className="flex flex-1 flex-col gap-1 border-t border-border/50 p-3 sm:p-4">
         <h3
           className="line-clamp-2 text-sm font-medium leading-snug text-foreground sm:text-base"
-          style={{ fontFamily: "Inter, sans-serif" }}
         >
           {product.name}
         </h3>
-        <p className="mt-auto font-sans text-base font-semibold text-foreground sm:text-lg">
+        <p className="mt-auto tnum text-base font-semibold text-foreground sm:text-lg">
           {hasProductVariants(product) && (
             <span
               className="mr-1 text-xs font-normal text-muted-foreground"
-              style={{ fontFamily: "Inter, sans-serif" }}
             >
               a partir de
             </span>
@@ -73,6 +72,39 @@ export function ProductLinkGrid({ products }: { products: Product[] }) {
           </HiddenInSfw>
         ))}
       </ul>
+    </>
+  );
+}
+
+/**
+ * Fila horizontal com snap ("Mais em <categoria>" na página de produto). No
+ * celular mostra ~2,2 cards (a espiada indica que rola); no desktop, 4.
+ * Item +18 no modo SFW some (o wrapper vazio fica com display:none).
+ */
+export function ProductLinkRow({
+  products,
+  label,
+}: {
+  products: Product[];
+  label: string;
+}) {
+  const allAdult = products.every((product) => product.is_adult ?? true);
+
+  return (
+    <>
+      <SfwEmptyNotice allAdult={allAdult} />
+      <ScrollRow
+        label={label}
+        edgePadding={16}
+        className="-mx-4"
+        itemClassName="w-[42%] empty:hidden sm:w-[30%] lg:w-[calc(25%-9px)]"
+      >
+        {products.map((product) => (
+          <HiddenInSfw key={product.id} isAdult={product.is_adult ?? true}>
+            <ProductLinkCard product={product} />
+          </HiddenInSfw>
+        ))}
+      </ScrollRow>
     </>
   );
 }

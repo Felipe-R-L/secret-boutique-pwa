@@ -5,13 +5,8 @@ import { useState } from "react";
 import Image from "next/image";
 import { Package, ShoppingBag } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogHeader,
-  DialogTitle,
-} from "@/components/ui/dialog";
+import { ResponsiveSheet } from "@/components/ui/responsive-sheet";
+import { Skeleton } from "@/components/ui/skeleton";
 import { getOrderItems, type OrderItemView } from "@/lib/actions/orders";
 
 interface OrderItemsButtonProps {
@@ -47,38 +42,50 @@ export function OrderItemsButton({
   };
 
   const itemCount = items?.reduce((sum, i) => sum + i.quantity, 0) ?? 0;
+  const showTotal = !loading && !error && items !== null && items.length > 0;
 
   return (
-    <Dialog open={open} onOpenChange={handleOpenChange}>
+    <>
       <Button
-        size="sm"
         variant="outline"
         onClick={() => handleOpenChange(true)}
-        className="gap-1.5 text-xs"
+        aria-haspopup="dialog"
       >
-        <ShoppingBag className="size-3.5" />
+        <ShoppingBag aria-hidden />
         Ver itens
       </Button>
 
-      <DialogContent className="max-h-[85vh] overflow-y-auto">
-        <DialogHeader>
-          <DialogTitle>Itens do pedido</DialogTitle>
-          <DialogDescription>
-            {customerName} • {formatCents(totalCents)}
-          </DialogDescription>
-        </DialogHeader>
-
+      {/* Bottom sheet no celular, dialog no desktop (voltar do Android fecha). */}
+      <ResponsiveSheet
+        open={open}
+        onOpenChange={handleOpenChange}
+        title="Itens do pedido"
+        description={`${customerName} • ${formatCents(totalCents)}`}
+        size="sm"
+        footer={
+          showTotal ? (
+            <div className="flex items-center justify-between text-sm">
+              <span className="text-muted-foreground">
+                {itemCount} {itemCount === 1 ? "item" : "itens"}
+              </span>
+              <span className="font-semibold tabular-nums">
+                Total {formatCents(totalCents)}
+              </span>
+            </div>
+          ) : undefined
+        }
+      >
         {loading && (
-          <div className="space-y-3 py-2">
+          <div className="space-y-3 py-2" aria-busy="true">
             {[0, 1, 2].map((i) => (
               <div
                 key={i}
-                className="flex animate-pulse items-center gap-3 rounded-lg border border-border p-3"
+                className="flex items-center gap-3 rounded-xl border border-border p-3"
               >
-                <div className="size-14 shrink-0 rounded-md bg-muted" />
+                <Skeleton className="size-14 shrink-0 rounded-md" />
                 <div className="flex-1 space-y-2">
-                  <div className="h-3 w-2/3 rounded bg-muted" />
-                  <div className="h-3 w-1/3 rounded bg-muted" />
+                  <Skeleton className="h-3 w-2/3" />
+                  <Skeleton className="h-3 w-1/3" />
                 </div>
               </div>
             ))}
@@ -86,7 +93,10 @@ export function OrderItemsButton({
         )}
 
         {error && (
-          <p className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive">
+          <p
+            role="alert"
+            className="rounded-xl bg-danger-surface px-3 py-2 text-sm text-danger"
+          >
             {error}
           </p>
         )}
@@ -97,9 +107,9 @@ export function OrderItemsButton({
               {items.map((item) => (
                 <li
                   key={item.id}
-                  className="flex items-center gap-3 rounded-lg border border-border p-3"
+                  className="flex items-center gap-3 rounded-xl border border-border p-3"
                 >
-                  <div className="relative size-14 shrink-0 overflow-hidden rounded-md bg-muted">
+                  <div className="relative size-14 shrink-0 overflow-hidden rounded-md bg-muted-surface">
                     {item.imageUrl ? (
                       <Image
                         src={item.imageUrl}
@@ -110,7 +120,7 @@ export function OrderItemsButton({
                       />
                     ) : (
                       <span className="flex size-full items-center justify-center text-muted-foreground">
-                        <Package className="size-5" />
+                        <Package className="size-5" aria-hidden />
                       </span>
                     )}
                   </div>
@@ -127,7 +137,7 @@ export function OrderItemsButton({
                     </p>
                   </div>
 
-                  <p className="shrink-0 text-sm font-semibold">
+                  <p className="shrink-0 text-sm font-semibold tabular-nums">
                     {formatCents(item.unitPriceCents * item.quantity)}
                   </p>
                 </li>
@@ -139,20 +149,9 @@ export function OrderItemsButton({
                 Nenhum item encontrado para este pedido.
               </p>
             )}
-
-            {items.length > 0 && (
-              <div className="flex items-center justify-between border-t border-border pt-3 text-sm">
-                <span className="text-muted-foreground">
-                  {itemCount} {itemCount === 1 ? "item" : "itens"}
-                </span>
-                <span className="font-semibold">
-                  Total {formatCents(totalCents)}
-                </span>
-              </div>
-            )}
           </>
         )}
-      </DialogContent>
-    </Dialog>
+      </ResponsiveSheet>
+    </>
   );
 }

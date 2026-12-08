@@ -6,6 +6,7 @@ import { JsonLd } from "@/components/seo/json-ld";
 import { getCatalogData } from "@/lib/data/catalog";
 import { pageMetadata } from "@/lib/seo";
 import { storeJsonLd } from "@/lib/structured-data";
+import { heroTitleDesktopLines } from "@/lib/hero-title-lines";
 
 export const metadata = pageMetadata({
   title: "The Secret Boutique | Sex Shop em Pitangueiras com Entrega Discreta",
@@ -32,6 +33,7 @@ export default async function Home() {
           categories={data.categories}
           featuredProducts={data.featuredProducts}
           heroTitle={data.storeSettings.heroTitle}
+          heroTitleLines={heroTitleDesktopLines(data.storeSettings.heroTitle)}
           heroSubtitle={data.storeSettings.heroSubtitle}
           stats={data.stats}
         />

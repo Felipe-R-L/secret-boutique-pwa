@@ -111,8 +111,8 @@ export function AnonymousReviews({ productId }: AnonymousReviewsProps) {
               <Star
                 className={`size-5 ${
                   value <= rating
-                    ? "fill-amber-400 text-amber-400"
-                    : "text-muted-foreground"
+                    ? "fill-(--rating-fill) text-(--rating-fill)"
+                    : "text-(--rating-empty)"
                 }`}
               />
             </button>
@@ -154,8 +154,8 @@ export function AnonymousReviews({ productId }: AnonymousReviewsProps) {
                     key={`${review.id}-star-${index}`}
                     className={`size-3.5 ${
                       index < review.rating
-                        ? "fill-amber-400 text-amber-400"
-                        : "text-muted-foreground"
+                        ? "fill-(--rating-fill) text-(--rating-fill)"
+                        : "text-(--rating-empty)"
                     }`}
                   />
                 ))}

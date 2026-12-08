@@ -11,7 +11,7 @@ export default async function AdminDashboardPage() {
     return (
       <section className="space-y-4">
         <h2 className="text-xl font-semibold">Dashboard</h2>
-        <p className="rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-xs text-destructive">
+        <p role="alert" className="rounded-xl bg-danger-surface px-3 py-2 text-sm text-danger">
           Não foi possível carregar as métricas: {result.error}
         </p>
       </section>

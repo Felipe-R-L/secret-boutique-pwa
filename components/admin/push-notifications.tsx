@@ -191,7 +191,7 @@ export function PushNotifications() {
 
   if (state === "denied") {
     return (
-      <p className="flex items-center gap-2 text-xs text-destructive">
+      <p className="flex items-center gap-2 text-xs text-danger">
         <BellOff className="size-3.5" />
         Notificações bloqueadas. Libere nas configurações do navegador.
       </p>
@@ -200,8 +200,8 @@ export function PushNotifications() {
 
   if (state === "on") {
     return (
-      <Button variant="outline" size="sm" onClick={disable} className="gap-2">
-        <BellRing className="size-4 text-green-600" />
+      <Button variant="outline" onClick={disable}>
+        <BellRing className="size-4 text-success" aria-hidden />
         Notificações ativas
       </Button>
     );
@@ -210,12 +210,10 @@ export function PushNotifications() {
   return (
     <Button
       variant="outline"
-      size="sm"
       onClick={enable}
       disabled={state === "loading"}
-      className="gap-2"
     >
-      <Bell className="size-4" />
+      <Bell className="size-4" aria-hidden />
       {state === "loading" ? "..." : "Ativar notificações"}
     </Button>
   );
