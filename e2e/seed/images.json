@@ -1,0 +1,1192 @@
+[
+  {
+    "file": "seed/bullet-mini-1.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "capsule",
+    "tone": "blush",
+    "accent": null,
+    "label": "Bullet Vibratório Mini",
+    "variation": 1
+  },
+  {
+    "file": "seed/bullet-mini-2.jpg",
+    "width": 800,
+    "height": 1000,
+    "shape": "capsule",
+    "tone": "blush",
+    "accent": null,
+    "label": "Bullet Vibratório Mini",
+    "variation": 2
+  },
+  {
+    "file": "seed/bullet-mini-3.webp",
+    "width": 1280,
+    "height": 720,
+    "shape": "capsule",
+    "tone": "blush",
+    "accent": null,
+    "label": "Bullet Vibratório Mini",
+    "variation": 3
+  },
+  {
+    "file": "seed/sugador-ondas-1.jpg",
+    "width": 800,
+    "height": 1000,
+    "shape": "capsule",
+    "tone": "wine",
+    "accent": null,
+    "label": "Sugador Clitoriano Ondas de Pressão",
+    "variation": 4
+  },
+  {
+    "file": "seed/sugador-ondas-2.jpg",
+    "width": 800,
+    "height": 1000,
+    "shape": "capsule",
+    "tone": "wine",
+    "accent": null,
+    "label": "Sugador Clitoriano Ondas de Pressão",
+    "variation": 5
+  },
+  {
+    "file": "seed/sugador-ondas-3.webp",
+    "width": 1000,
+    "height": 1000,
+    "shape": "capsule",
+    "tone": "wine",
+    "accent": null,
+    "label": "Sugador Clitoriano Ondas de Pressão",
+    "variation": 6
+  },
+  {
+    "file": "seed/sugador-ondas-4.jpg",
+    "width": 900,
+    "height": 1200,
+    "shape": "capsule",
+    "tone": "wine",
+    "accent": null,
+    "label": "Sugador Clitoriano Ondas de Pressão",
+    "variation": 7
+  },
+  {
+    "file": "seed/estimulador-bichinho-1.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "capsule",
+    "tone": "peach",
+    "accent": null,
+    "label": "Estimulador Clitoriano Formato Bichi…",
+    "variation": 8
+  },
+  {
+    "file": "seed/rabbit-duplo-1.webp",
+    "width": 800,
+    "height": 1000,
+    "shape": "capsule",
+    "tone": "lilac",
+    "accent": null,
+    "label": "Vibrador Rabbit Duplo Recarregável",
+    "variation": 9
+  },
+  {
+    "file": "seed/rabbit-duplo-2.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "capsule",
+    "tone": "lilac",
+    "accent": null,
+    "label": "Vibrador Rabbit Duplo Recarregável",
+    "variation": 10
+  },
+  {
+    "file": "seed/rabbit-duplo--rosa.jpg",
+    "width": 800,
+    "height": 1000,
+    "shape": "capsule",
+    "tone": "lilac",
+    "accent": "#e58fae",
+    "label": "Vibrador Rabbit Duplo Recarregável",
+    "variation": 11
+  },
+  {
+    "file": "seed/rabbit-duplo--lilas.webp",
+    "width": 800,
+    "height": 1000,
+    "shape": "capsule",
+    "tone": "lilac",
+    "accent": "#b59ad8",
+    "label": "Vibrador Rabbit Duplo Recarregável",
+    "variation": 12
+  },
+  {
+    "file": "seed/rabbit-duplo--preto.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "capsule",
+    "tone": "lilac",
+    "accent": "#2b2228",
+    "label": "Vibrador Rabbit Duplo Recarregável",
+    "variation": 13
+  },
+  {
+    "file": "seed/varinha-massageadora-1.jpg",
+    "width": 600,
+    "height": 1200,
+    "shape": "capsule",
+    "tone": "cream",
+    "accent": null,
+    "label": "Varinha Massageadora",
+    "variation": 14
+  },
+  {
+    "file": "seed/varinha-massageadora-2.webp",
+    "width": 1000,
+    "height": 1000,
+    "shape": "capsule",
+    "tone": "cream",
+    "accent": null,
+    "label": "Varinha Massageadora",
+    "variation": 15
+  },
+  {
+    "file": "seed/vibrador-premium-app-1.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "capsule",
+    "tone": "wine",
+    "accent": null,
+    "label": "Vibrador Premium de Luxo com Control…",
+    "variation": 16
+  },
+  {
+    "file": "seed/vibrador-premium-app-2.jpg",
+    "width": 800,
+    "height": 1000,
+    "shape": "capsule",
+    "tone": "wine",
+    "accent": null,
+    "label": "Vibrador Premium de Luxo com Control…",
+    "variation": 17
+  },
+  {
+    "file": "seed/vibrador-premium-app-3.webp",
+    "width": 900,
+    "height": 1200,
+    "shape": "capsule",
+    "tone": "wine",
+    "accent": null,
+    "label": "Vibrador Premium de Luxo com Control…",
+    "variation": 18
+  },
+  {
+    "file": "seed/vibrador-premium-app-4.jpg",
+    "width": 1280,
+    "height": 720,
+    "shape": "capsule",
+    "tone": "wine",
+    "accent": null,
+    "label": "Vibrador Premium de Luxo com Control…",
+    "variation": 19
+  },
+  {
+    "file": "seed/vibrador-premium-app-5.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "capsule",
+    "tone": "wine",
+    "accent": null,
+    "label": "Vibrador Premium de Luxo com Control…",
+    "variation": 20
+  },
+  {
+    "file": "seed/vibrador-premium-app-6.webp",
+    "width": 800,
+    "height": 1000,
+    "shape": "capsule",
+    "tone": "wine",
+    "accent": null,
+    "label": "Vibrador Premium de Luxo com Control…",
+    "variation": 21
+  },
+  {
+    "file": "seed/anel-vibratorio-1.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "ring",
+    "tone": "lilac",
+    "accent": null,
+    "label": "Anel Peniano Vibratório",
+    "variation": 22
+  },
+  {
+    "file": "seed/calcinha-vibratoria-1.jpg",
+    "width": 800,
+    "height": 1000,
+    "shape": "lingerie",
+    "tone": "blush",
+    "accent": null,
+    "label": "Calcinha Vibratória com Controle Rem…",
+    "variation": 23
+  },
+  {
+    "file": "seed/calcinha-vibratoria-2.webp",
+    "width": 1280,
+    "height": 720,
+    "shape": "lingerie",
+    "tone": "blush",
+    "accent": null,
+    "label": "Calcinha Vibratória com Controle Rem…",
+    "variation": 24
+  },
+  {
+    "file": "seed/lubrificante-neutro-1.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "tube",
+    "tone": "cream",
+    "accent": null,
+    "label": "Lubrificante Neutro Base Água 100g",
+    "variation": 25
+  },
+  {
+    "file": "seed/gel-beijavel-1.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "bottle",
+    "tone": "peach",
+    "accent": null,
+    "label": "Gel Térmico Beijável",
+    "variation": 26
+  },
+  {
+    "file": "seed/gel-beijavel-2.webp",
+    "width": 800,
+    "height": 1000,
+    "shape": "bottle",
+    "tone": "peach",
+    "accent": null,
+    "label": "Gel Térmico Beijável",
+    "variation": 27
+  },
+  {
+    "file": "seed/gel-hot-ice-vibra-1.jpg",
+    "width": 800,
+    "height": 1000,
+    "shape": "bottle",
+    "tone": "lilac",
+    "accent": null,
+    "label": "Gel Esquenta, Esfria e Vibra",
+    "variation": 28
+  },
+  {
+    "file": "seed/lubrificante-silicone-1.jpg",
+    "width": 900,
+    "height": 1200,
+    "shape": "bottle",
+    "tone": "cream",
+    "accent": null,
+    "label": "Lubrificante Base Silicone",
+    "variation": 29
+  },
+  {
+    "file": "seed/lubrificante-silicone-2.webp",
+    "width": 1000,
+    "height": 1000,
+    "shape": "bottle",
+    "tone": "cream",
+    "accent": null,
+    "label": "Lubrificante Base Silicone",
+    "variation": 30
+  },
+  {
+    "file": "seed/gel-excitante-feminino-1.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "tube",
+    "tone": "blush",
+    "accent": null,
+    "label": "Gel Excitante Feminino",
+    "variation": 31
+  },
+  {
+    "file": "seed/gel-excitante-feminino-2.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "tube",
+    "tone": "blush",
+    "accent": null,
+    "label": "Gel Excitante Feminino",
+    "variation": 32
+  },
+  {
+    "file": "seed/gel-retardante-1.webp",
+    "width": 800,
+    "height": 1000,
+    "shape": "tube",
+    "tone": "wine",
+    "accent": null,
+    "label": "Gel Retardante Masculino",
+    "variation": 33
+  },
+  {
+    "file": "seed/pomada-massageadora-1.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "jar",
+    "tone": "peach",
+    "accent": null,
+    "label": "Pomada Massageadora Íntima",
+    "variation": 34
+  },
+  {
+    "file": "seed/mel-afrodisiaco-1.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "jar",
+    "tone": "peach",
+    "accent": null,
+    "label": "Mel Afrodisíaco Sachê",
+    "variation": 35
+  },
+  {
+    "file": "seed/bolinha-excitante-1.webp",
+    "width": 1280,
+    "height": 720,
+    "shape": "spheres",
+    "tone": "blush",
+    "accent": null,
+    "label": "Bolinha Excitante (par)",
+    "variation": 36
+  },
+  {
+    "file": "seed/bolinha-excitante-2.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "spheres",
+    "tone": "blush",
+    "accent": null,
+    "label": "Bolinha Excitante (par)",
+    "variation": 37
+  },
+  {
+    "file": "seed/oleo-massagem-1.jpg",
+    "width": 800,
+    "height": 1000,
+    "shape": "bottle",
+    "tone": "cream",
+    "accent": null,
+    "label": "Óleo de Massagem Corporal",
+    "variation": 38
+  },
+  {
+    "file": "seed/oleo-massagem-2.webp",
+    "width": 1000,
+    "height": 1000,
+    "shape": "bottle",
+    "tone": "cream",
+    "accent": null,
+    "label": "Óleo de Massagem Corporal",
+    "variation": 39
+  },
+  {
+    "file": "seed/oleo-massagem-3.jpg",
+    "width": 900,
+    "height": 1200,
+    "shape": "bottle",
+    "tone": "cream",
+    "accent": null,
+    "label": "Óleo de Massagem Corporal",
+    "variation": 40
+  },
+  {
+    "file": "seed/oleo-massagem--lavanda.jpg",
+    "width": 800,
+    "height": 1000,
+    "shape": "bottle",
+    "tone": "cream",
+    "accent": "#a996d6",
+    "label": "Óleo de Massagem Corporal",
+    "variation": 41
+  },
+  {
+    "file": "seed/oleo-massagem--baunilha.webp",
+    "width": 800,
+    "height": 1000,
+    "shape": "bottle",
+    "tone": "cream",
+    "accent": "#efd9a7",
+    "label": "Óleo de Massagem Corporal",
+    "variation": 42
+  },
+  {
+    "file": "seed/vela-massagem-1.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "candle",
+    "tone": "cream",
+    "accent": null,
+    "label": "Vela de Massagem Verbena",
+    "variation": 43
+  },
+  {
+    "file": "seed/vela-massagem-2.jpg",
+    "width": 800,
+    "height": 1000,
+    "shape": "candle",
+    "tone": "cream",
+    "accent": null,
+    "label": "Vela de Massagem Verbena",
+    "variation": 44
+  },
+  {
+    "file": "seed/oleo-pessego-1.webp",
+    "width": 900,
+    "height": 1200,
+    "shape": "bottle",
+    "tone": "peach",
+    "accent": null,
+    "label": "Óleo Sensual Pêssego & Maçã-Verde",
+    "variation": 45
+  },
+  {
+    "file": "seed/perfume-feromonio-1.jpg",
+    "width": 800,
+    "height": 1000,
+    "shape": "bottle",
+    "tone": "wine",
+    "accent": null,
+    "label": "Perfume com Feromônio",
+    "variation": 46
+  },
+  {
+    "file": "seed/perfume-feromonio-2.jpg",
+    "width": 300,
+    "height": 300,
+    "shape": "bottle",
+    "tone": "wine",
+    "accent": null,
+    "label": "Perfume com Feromônio",
+    "variation": 47
+  },
+  {
+    "file": "seed/po-beijavel-1.webp",
+    "width": 1000,
+    "height": 1000,
+    "shape": "jar",
+    "tone": "blush",
+    "accent": null,
+    "label": "Pó Corporal Beijável",
+    "variation": 48
+  },
+  {
+    "file": "seed/conjunto-aurora-1.jpg",
+    "width": 800,
+    "height": 1000,
+    "shape": "lingerie",
+    "tone": "blush",
+    "accent": null,
+    "label": "Conjunto de Renda Aurora",
+    "variation": 49
+  },
+  {
+    "file": "seed/conjunto-aurora-2.jpg",
+    "width": 900,
+    "height": 1200,
+    "shape": "lingerie",
+    "tone": "blush",
+    "accent": null,
+    "label": "Conjunto de Renda Aurora",
+    "variation": 50
+  },
+  {
+    "file": "seed/conjunto-aurora-3.webp",
+    "width": 800,
+    "height": 1000,
+    "shape": "lingerie",
+    "tone": "blush",
+    "accent": null,
+    "label": "Conjunto de Renda Aurora",
+    "variation": 51
+  },
+  {
+    "file": "seed/conjunto-aurora-4.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "lingerie",
+    "tone": "blush",
+    "accent": null,
+    "label": "Conjunto de Renda Aurora",
+    "variation": 52
+  },
+  {
+    "file": "seed/conjunto-aurora--m-vinho.jpg",
+    "width": 800,
+    "height": 1000,
+    "shape": "lingerie",
+    "tone": "blush",
+    "accent": "#7a2944",
+    "label": "Conjunto de Renda Aurora",
+    "variation": 53
+  },
+  {
+    "file": "seed/conjunto-aurora--m-preto.webp",
+    "width": 800,
+    "height": 1000,
+    "shape": "lingerie",
+    "tone": "blush",
+    "accent": "#2b2228",
+    "label": "Conjunto de Renda Aurora",
+    "variation": 54
+  },
+  {
+    "file": "seed/conjunto-aurora--m-rose.jpg",
+    "width": 800,
+    "height": 1000,
+    "shape": "lingerie",
+    "tone": "blush",
+    "accent": "#e9b2b8",
+    "label": "Conjunto de Renda Aurora",
+    "variation": 55
+  },
+  {
+    "file": "seed/camisola-cetim-1.jpg",
+    "width": 900,
+    "height": 1200,
+    "shape": "lingerie",
+    "tone": "lilac",
+    "accent": null,
+    "label": "Camisola de Cetim com Renda",
+    "variation": 56
+  },
+  {
+    "file": "seed/camisola-cetim-2.webp",
+    "width": 800,
+    "height": 1000,
+    "shape": "lingerie",
+    "tone": "lilac",
+    "accent": null,
+    "label": "Camisola de Cetim com Renda",
+    "variation": 57
+  },
+  {
+    "file": "seed/body-rendado-1.jpg",
+    "width": 600,
+    "height": 1200,
+    "shape": "lingerie",
+    "tone": "wine",
+    "accent": null,
+    "label": "Body Rendado Decote Profundo",
+    "variation": 58
+  },
+  {
+    "file": "seed/calcinha-comestivel-1.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "lingerie",
+    "tone": "peach",
+    "accent": null,
+    "label": "Calcinha Comestível",
+    "variation": 59
+  },
+  {
+    "file": "seed/meia-cinta-liga-1.webp",
+    "width": 900,
+    "height": 1200,
+    "shape": "lingerie",
+    "tone": "wine",
+    "accent": null,
+    "label": "Meia 7/8 com Cinta-liga",
+    "variation": 60
+  },
+  {
+    "file": "seed/meia-cinta-liga-2.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "lingerie",
+    "tone": "wine",
+    "accent": null,
+    "label": "Meia 7/8 com Cinta-liga",
+    "variation": 61
+  },
+  {
+    "file": "seed/robe-cetim-1.jpg",
+    "width": 800,
+    "height": 1000,
+    "shape": "lingerie",
+    "tone": "cream",
+    "accent": null,
+    "label": "Robe de Cetim",
+    "variation": 62
+  },
+  {
+    "file": "seed/robe-cetim-2.webp",
+    "width": 800,
+    "height": 1000,
+    "shape": "lingerie",
+    "tone": "cream",
+    "accent": null,
+    "label": "Robe de Cetim",
+    "variation": 63
+  },
+  {
+    "file": "seed/fantasia-enfermeira-1.jpg",
+    "width": 800,
+    "height": 1000,
+    "shape": "mask",
+    "tone": "blush",
+    "accent": null,
+    "label": "Fantasia de Enfermeira",
+    "variation": 64
+  },
+  {
+    "file": "seed/fantasia-enfermeira-2.jpg",
+    "width": 900,
+    "height": 1200,
+    "shape": "mask",
+    "tone": "blush",
+    "accent": null,
+    "label": "Fantasia de Enfermeira",
+    "variation": 65
+  },
+  {
+    "file": "seed/fantasia-enfermeira-3.webp",
+    "width": 1000,
+    "height": 1000,
+    "shape": "mask",
+    "tone": "blush",
+    "accent": null,
+    "label": "Fantasia de Enfermeira",
+    "variation": 66
+  },
+  {
+    "file": "seed/fantasia-coelhinha-1.jpg",
+    "width": 800,
+    "height": 1000,
+    "shape": "mask",
+    "tone": "lilac",
+    "accent": null,
+    "label": "Fantasia de Coelhinha",
+    "variation": 67
+  },
+  {
+    "file": "seed/fantasia-comissaria-1.jpg",
+    "width": 900,
+    "height": 1200,
+    "shape": "mask",
+    "tone": "cream",
+    "accent": null,
+    "label": "Fantasia de Comissária de Bordo",
+    "variation": 68
+  },
+  {
+    "file": "seed/fantasia-comissaria-2.webp",
+    "width": 800,
+    "height": 1000,
+    "shape": "mask",
+    "tone": "cream",
+    "accent": null,
+    "label": "Fantasia de Comissária de Bordo",
+    "variation": 69
+  },
+  {
+    "file": "seed/mascara-veneziana-1.jpg",
+    "width": 1280,
+    "height": 720,
+    "shape": "mask",
+    "tone": "wine",
+    "accent": null,
+    "label": "Máscara Veneziana",
+    "variation": 70
+  },
+  {
+    "file": "seed/mascara-veneziana-2.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "mask",
+    "tone": "wine",
+    "accent": null,
+    "label": "Máscara Veneziana",
+    "variation": 71
+  },
+  {
+    "file": "seed/algema-pelucia-1.webp",
+    "width": 1000,
+    "height": 1000,
+    "shape": "ring",
+    "tone": "blush",
+    "accent": null,
+    "label": "Algema de Pelúcia",
+    "variation": 72
+  },
+  {
+    "file": "seed/algema-pelucia--vermelho.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "ring",
+    "tone": "blush",
+    "accent": "#b3263e",
+    "label": "Algema de Pelúcia",
+    "variation": 73
+  },
+  {
+    "file": "seed/algema-pelucia--preto.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "ring",
+    "tone": "blush",
+    "accent": "#2b2228",
+    "label": "Algema de Pelúcia",
+    "variation": 74
+  },
+  {
+    "file": "seed/algema-rosa-1.webp",
+    "width": 800,
+    "height": 1000,
+    "shape": "ring",
+    "tone": "peach",
+    "accent": null,
+    "label": "Algema de Pelúcia Rosa Bebê",
+    "variation": 75
+  },
+  {
+    "file": "seed/egg-texturizado-1.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "spheres",
+    "tone": "lilac",
+    "accent": null,
+    "label": "Egg Masturbador Texturizado",
+    "variation": 76
+  },
+  {
+    "file": "seed/venda-cetim-1.jpg",
+    "width": 1280,
+    "height": 720,
+    "shape": "mask",
+    "tone": "wine",
+    "accent": null,
+    "label": "Venda de Cetim",
+    "variation": 77
+  },
+  {
+    "file": "seed/venda-cetim-premium-1.webp",
+    "width": 1000,
+    "height": 1000,
+    "shape": "mask",
+    "tone": "blush",
+    "accent": null,
+    "label": "Venda de Cetim",
+    "variation": 78
+  },
+  {
+    "file": "seed/pluma-caricias-1.jpg",
+    "width": 600,
+    "height": 1200,
+    "shape": "capsule",
+    "tone": "cream",
+    "accent": null,
+    "label": "Pluma para Carícias",
+    "variation": 79
+  },
+  {
+    "file": "seed/pluma-caricias-2.jpg",
+    "width": 300,
+    "height": 300,
+    "shape": "capsule",
+    "tone": "cream",
+    "accent": null,
+    "label": "Pluma para Carícias",
+    "variation": 80
+  },
+  {
+    "file": "seed/chicote-suave-1.webp",
+    "width": 800,
+    "height": 1000,
+    "shape": "capsule",
+    "tone": "wine",
+    "accent": null,
+    "label": "Chicote Suave",
+    "variation": 81
+  },
+  {
+    "file": "seed/preservativo-un-1.jpg",
+    "width": 300,
+    "height": 300,
+    "shape": "spheres",
+    "tone": "cream",
+    "accent": null,
+    "label": "Preservativo Lubrificado",
+    "variation": 82
+  },
+  {
+    "file": "seed/preservativo-texturizado-1.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "spheres",
+    "tone": "lilac",
+    "accent": null,
+    "label": "Preservativo Texturizado (3 un.)",
+    "variation": 83
+  },
+  {
+    "file": "seed/preservativo-ultrafino-1.webp",
+    "width": 1000,
+    "height": 1000,
+    "shape": "spheres",
+    "tone": "blush",
+    "accent": null,
+    "label": "Preservativo Ultrafino (3 un.)",
+    "variation": 84
+  },
+  {
+    "file": "seed/fita-bondage-1.jpg",
+    "width": 800,
+    "height": 1000,
+    "shape": "ring",
+    "tone": "wine",
+    "accent": null,
+    "label": "Fita de Contenção Autoadesiva",
+    "variation": 85
+  },
+  {
+    "file": "seed/fita-bondage-2.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "ring",
+    "tone": "wine",
+    "accent": null,
+    "label": "Fita de Contenção Autoadesiva",
+    "variation": 86
+  },
+  {
+    "file": "seed/dados-eroticos-1.webp",
+    "width": 1000,
+    "height": 1000,
+    "shape": "dice",
+    "tone": "blush",
+    "accent": null,
+    "label": "Dados Eróticos",
+    "variation": 87
+  },
+  {
+    "file": "seed/dados-eroticos-2.jpg",
+    "width": 1280,
+    "height": 720,
+    "shape": "dice",
+    "tone": "blush",
+    "accent": null,
+    "label": "Dados Eróticos",
+    "variation": 88
+  },
+  {
+    "file": "seed/raspadinha-casal-1.jpg",
+    "width": 800,
+    "height": 1000,
+    "shape": "box",
+    "tone": "peach",
+    "accent": null,
+    "label": "Raspadinha do Casal (12 cartelas)",
+    "variation": 89
+  },
+  {
+    "file": "seed/baralho-desafios-1.webp",
+    "width": 900,
+    "height": 1200,
+    "shape": "box",
+    "tone": "wine",
+    "accent": null,
+    "label": "Baralho do Casal: 52 Desafios",
+    "variation": 90
+  },
+  {
+    "file": "seed/baralho-desafios-2.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "box",
+    "tone": "wine",
+    "accent": null,
+    "label": "Baralho do Casal: 52 Desafios",
+    "variation": 91
+  },
+  {
+    "file": "seed/baralho-desafios-3.jpg",
+    "width": 1280,
+    "height": 720,
+    "shape": "box",
+    "tone": "wine",
+    "accent": null,
+    "label": "Baralho do Casal: 52 Desafios",
+    "variation": 92
+  },
+  {
+    "file": "seed/roleta-amor-1.webp",
+    "width": 1000,
+    "height": 1000,
+    "shape": "spheres",
+    "tone": "lilac",
+    "accent": null,
+    "label": "Roleta do Amor",
+    "variation": 93
+  },
+  {
+    "file": "seed/quiz-casal-1.jpg",
+    "width": 800,
+    "height": 1000,
+    "shape": "box",
+    "tone": "peach",
+    "accent": null,
+    "label": "Quiz: Quanto Você Me Conhece?",
+    "variation": 94
+  },
+  {
+    "file": "seed/quiz-casal-2.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "box",
+    "tone": "peach",
+    "accent": null,
+    "label": "Quiz: Quanto Você Me Conhece?",
+    "variation": 95
+  },
+  {
+    "file": "seed/memoria-romantica-1.webp",
+    "width": 1280,
+    "height": 720,
+    "shape": "dice",
+    "tone": "cream",
+    "accent": null,
+    "label": "Jogo da Memória Romântico",
+    "variation": 96
+  },
+  {
+    "file": "seed/kit-noite-especial-1.jpg",
+    "width": 1280,
+    "height": 720,
+    "shape": "box",
+    "tone": "blush",
+    "accent": null,
+    "label": "Kit Noite Especial",
+    "variation": 97
+  },
+  {
+    "file": "seed/kit-noite-especial-2.jpg",
+    "width": 800,
+    "height": 1000,
+    "shape": "box",
+    "tone": "blush",
+    "accent": null,
+    "label": "Kit Noite Especial",
+    "variation": 98
+  },
+  {
+    "file": "seed/kit-noite-especial-3.webp",
+    "width": 1000,
+    "height": 1000,
+    "shape": "box",
+    "tone": "blush",
+    "accent": null,
+    "label": "Kit Noite Especial",
+    "variation": 99
+  },
+  {
+    "file": "seed/kit-lua-de-mel-1.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "box",
+    "tone": "wine",
+    "accent": null,
+    "label": "Kit Lua de Mel Completo com Lingerie…",
+    "variation": 100
+  },
+  {
+    "file": "seed/kit-lua-de-mel-2.jpg",
+    "width": 800,
+    "height": 1000,
+    "shape": "box",
+    "tone": "wine",
+    "accent": null,
+    "label": "Kit Lua de Mel Completo com Lingerie…",
+    "variation": 101
+  },
+  {
+    "file": "seed/kit-lua-de-mel-3.webp",
+    "width": 900,
+    "height": 1200,
+    "shape": "box",
+    "tone": "wine",
+    "accent": null,
+    "label": "Kit Lua de Mel Completo com Lingerie…",
+    "variation": 102
+  },
+  {
+    "file": "seed/kit-lua-de-mel-4.jpg",
+    "width": 1280,
+    "height": 720,
+    "shape": "box",
+    "tone": "wine",
+    "accent": null,
+    "label": "Kit Lua de Mel Completo com Lingerie…",
+    "variation": 103
+  },
+  {
+    "file": "seed/kit-lua-de-mel-5.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "box",
+    "tone": "wine",
+    "accent": null,
+    "label": "Kit Lua de Mel Completo com Lingerie…",
+    "variation": 104
+  },
+  {
+    "file": "seed/kit-presente-bem-estar-1.webp",
+    "width": 800,
+    "height": 1000,
+    "shape": "box",
+    "tone": "cream",
+    "accent": null,
+    "label": "Kit Presente Bem-Estar",
+    "variation": 105
+  },
+  {
+    "file": "seed/kit-iniciante-1.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "box",
+    "tone": "lilac",
+    "accent": null,
+    "label": "Kit Iniciante a Dois",
+    "variation": 106
+  },
+  {
+    "file": "seed/kit-iniciante-2.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "box",
+    "tone": "lilac",
+    "accent": null,
+    "label": "Kit Iniciante a Dois",
+    "variation": 107
+  },
+  {
+    "file": "seed/kit-despedida-1.webp",
+    "width": 1280,
+    "height": 720,
+    "shape": "box",
+    "tone": "peach",
+    "accent": null,
+    "label": "Kit Despedida de Solteira",
+    "variation": 108
+  },
+  {
+    "file": "seed/sais-banho-1.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "jar",
+    "tone": "lilac",
+    "accent": null,
+    "label": "Sais de Banho Relaxantes",
+    "variation": 109
+  },
+  {
+    "file": "seed/sais-banho-2.jpg",
+    "width": 800,
+    "height": 1000,
+    "shape": "jar",
+    "tone": "lilac",
+    "accent": null,
+    "label": "Sais de Banho Relaxantes",
+    "variation": 110
+  },
+  {
+    "file": "seed/vela-lavanda-1.webp",
+    "width": 900,
+    "height": 1200,
+    "shape": "candle",
+    "tone": "lilac",
+    "accent": null,
+    "label": "Vela Aromática Lavanda",
+    "variation": 111
+  },
+  {
+    "file": "seed/petalas-rosa-1.jpg",
+    "width": 1280,
+    "height": 720,
+    "shape": "spheres",
+    "tone": "blush",
+    "accent": null,
+    "label": "Pétalas de Rosa Artificiais (100 un.)",
+    "variation": 112
+  },
+  {
+    "file": "seed/petalas-rosa-2.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "spheres",
+    "tone": "blush",
+    "accent": null,
+    "label": "Pétalas de Rosa Artificiais (100 un.)",
+    "variation": 113
+  },
+  {
+    "file": "seed/difusor-ambiente-1.webp",
+    "width": 800,
+    "height": 1000,
+    "shape": "bottle",
+    "tone": "cream",
+    "accent": null,
+    "label": "Difusor de Ambiente Flor de Algodão",
+    "variation": 114
+  },
+  {
+    "file": "seed/mascara-dormir-1.jpg",
+    "width": 1280,
+    "height": 720,
+    "shape": "mask",
+    "tone": "peach",
+    "accent": null,
+    "label": "Máscara de Dormir de Seda",
+    "variation": 115
+  },
+  {
+    "file": "seed/sabonete-intimo-1.jpg",
+    "width": 300,
+    "height": 300,
+    "shape": "bottle",
+    "tone": "cream",
+    "accent": null,
+    "label": "Sabonete Íntimo Neutro",
+    "variation": 116
+  },
+  {
+    "file": "seed/cha-camomila-1.webp",
+    "width": 1000,
+    "height": 1000,
+    "shape": "jar",
+    "tone": "peach",
+    "accent": null,
+    "label": "Chá",
+    "variation": 117
+  },
+  {
+    "file": "seed/hidratante-corporal-1.jpg",
+    "width": 800,
+    "height": 1000,
+    "shape": "tube",
+    "tone": "cream",
+    "accent": null,
+    "label": "Hidratante Corporal Karité",
+    "variation": 118
+  },
+  {
+    "file": "seed/hidratante-corporal-2.jpg",
+    "width": 1000,
+    "height": 1000,
+    "shape": "tube",
+    "tone": "cream",
+    "accent": null,
+    "label": "Hidratante Corporal Karité",
+    "variation": 119
+  }
+]
