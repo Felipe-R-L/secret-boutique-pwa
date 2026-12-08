@@ -14,17 +14,16 @@ export function DeliverySummary() {
     <section
       aria-labelledby="como-receber"
       className="rounded-3xl border border-border/60 bg-card p-5 md:p-6"
-      style={{ fontFamily: "Inter, sans-serif" }}
     >
       <h2
         id="como-receber"
-        className="mb-4 font-sans text-lg font-semibold text-foreground"
+        className="mb-4 font-display text-lg font-semibold text-foreground"
       >
         Como você recebe
       </h2>
       <ul className="space-y-4 text-sm text-muted-foreground">
         <li className="flex gap-3">
-          <KeyRound className="mt-0.5 size-4 shrink-0 text-primary" />
+          <KeyRound className="mt-0.5 size-4 shrink-0 text-brand" />
           <span>
             <strong className="text-foreground">Retirada anônima</strong> no{" "}
             {PICKUP_PLACE_NAME}, em Pitangueiras, {STORE_HOURS_LABEL}: só o
@@ -32,7 +31,7 @@ export function DeliverySummary() {
           </span>
         </li>
         <li className="flex gap-3">
-          <Bike className="mt-0.5 size-4 shrink-0 text-primary" />
+          <Bike className="mt-0.5 size-4 shrink-0 text-brand" />
           <span>
             <strong className="text-foreground">Motoboy</strong>:{" "}
             {DELIVERY_ZONES.map((zone, index) => (
@@ -54,7 +53,7 @@ export function DeliverySummary() {
           </span>
         </li>
         <li className="flex gap-3">
-          <Package className="mt-0.5 size-4 shrink-0 text-primary" />
+          <Package className="mt-0.5 size-4 shrink-0 text-brand" />
           <span>
             <strong className="text-foreground">Embalagem neutra</strong>, sem
             nada que identifique a loja ou o produto.

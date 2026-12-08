@@ -4,7 +4,6 @@ import { formatCents } from "@/lib/money";
 import { useEffect, useState, useCallback, useRef } from "react";
 import {
   Package,
-  Clock,
   CheckCircle,
   ArrowRight,
   Bell,
@@ -15,14 +14,21 @@ import {
   Banknote,
   HandCoins,
   Loader2,
+  MapPin,
   QrCode,
   Smartphone,
   Undo2,
 } from "lucide-react";
 import { Checkbox } from "@/components/ui/checkbox";
 import { toast } from "sonner";
-import { Button } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
+import { LabeledField } from "@/components/ui/labeled-field";
+import { EmptyState } from "@/components/ui/empty-state";
+import { OrderStatusBadge, StatusBadge } from "@/components/ui/status-badge";
+import { getOrderStatus } from "@/lib/order-status";
+import { cn } from "@/lib/utils";
 import {
   AlertDialog,
   AlertDialogAction,
@@ -180,46 +186,61 @@ function formatFullAddress(order: Order): string | null {
   return [withComplement, line2, cep].filter(Boolean).join(" — ");
 }
 
-const statusConfig: Record<
-  OrderStatus,
-  { label: string; color: string; icon: typeof Package }
-> = {
-  PENDING: {
-    label: "Aguardando Pagamento",
-    color: "bg-yellow-100 text-yellow-800 border-yellow-200",
-    icon: Clock,
-  },
-  PAID: {
-    label: "Pago — Preparar",
-    color: "bg-blue-100 text-blue-800 border-blue-200",
-    icon: Package,
-  },
-  PREPARING: {
-    label: "Em Preparo",
-    color: "bg-orange-100 text-orange-800 border-orange-200",
-    icon: Package,
-  },
-  READY_FOR_PICKUP: {
-    label: "Pronto p/ Retirada",
-    color: "bg-green-100 text-green-800 border-green-200",
-    icon: CheckCircle,
-  },
-  COMPLETED: {
-    label: "Finalizado",
-    color: "bg-gray-100 text-gray-600 border-gray-200",
-    icon: CheckCircle,
-  },
-  CANCELLED: {
-    label: "Cancelado",
-    color: "bg-red-100 text-red-800 border-red-200",
-    icon: Clock,
-  },
-  EXPIRED: {
-    label: "Expirado",
-    color: "bg-gray-100 text-gray-500 border-gray-200",
-    icon: Clock,
-  },
-};
+/**
+ * Selo de status do card. O rótulo e o tom vêm de lib/order-status (público
+ * "admin"); só dois casos da operação ganham rótulo próprio: "a cobrar"
+ * (PENDING com pagamento presencial) e "pronto p/ entrega" (quarto/domicílio).
+ */
+function OrderCardStatus({
+  order,
+  awaitingInPerson,
+  isRoomDelivery,
+}: {
+  order: Order;
+  awaitingInPerson: boolean;
+  isRoomDelivery: boolean;
+}) {
+  if (awaitingInPerson) {
+    return (
+      <StatusBadge
+        tone="warning"
+        data-status="TO_COLLECT"
+        icon={<HandCoins aria-hidden />}
+      >
+        {order.delivery_method === "ROOM_DELIVERY"
+          ? "A cobrar na entrega"
+          : "A cobrar na retirada"}
+      </StatusBadge>
+    );
+  }
+  if (order.status === "READY_FOR_PICKUP" && isRoomDelivery) {
+    const meta = getOrderStatus(order.status, "admin");
+    return (
+      <StatusBadge tone={meta.tone} data-status={meta.status} dot>
+        Pronto p/ Entrega
+      </StatusBadge>
+    );
+  }
+  return <OrderStatusBadge status={order.status} audience="admin" dot />;
+}
+
+const FILTERS = [
+  "ALL",
+  "TO_COLLECT",
+  "PAID",
+  "PREPARING",
+  "READY_FOR_PICKUP",
+  "COMPLETED",
+] as const;
+
+/** Contadores do topo: tons do kit, sem cor crua. */
+const STAT_TONE = {
+  warning: "bg-warning-surface text-warning",
+  info: "bg-info-surface text-info",
+  brand: "bg-primary/45 text-brand dark:bg-pastel-rose",
+  success: "bg-success-surface text-success",
+  neutral: "bg-muted-surface text-muted-foreground",
+} as const;
 
 // Ação pendente de confirmação. `status` cobre tanto avanços normais quanto o
 // cancelamento (status === "CANCELLED"); `delete` remove o pedido em definitivo.
@@ -659,7 +680,7 @@ export function OrdersDashboard({
     }
 
     const statusLabel =
-      statusConfig[confirmAction.newStatus]?.label ?? confirmAction.newStatus;
+      getOrderStatus(confirmAction.newStatus, "admin").label;
     return {
       title: "Alterar status do pedido?",
       description: `O pedido de ${who} passará para "${statusLabel}". O cliente pode ser notificado por e-mail.`,
@@ -689,47 +710,54 @@ export function OrdersDashboard({
       minute: "2-digit",
     });
 
+  const stats = [
+    { label: "A cobrar", value: toCollectCount, tone: "warning" },
+    {
+      label: "Pagos",
+      value: orders.filter((o) => o.status === "PAID").length,
+      tone: "info",
+    },
+    {
+      label: "Preparando",
+      value: orders.filter((o) => o.status === "PREPARING").length,
+      tone: "brand",
+    },
+    {
+      label: "Prontos",
+      value: orders.filter((o) => o.status === "READY_FOR_PICKUP").length,
+      tone: "success",
+    },
+    {
+      label: "Finalizados",
+      value: orders.filter((o) => o.status === "COMPLETED").length,
+      tone: "neutral",
+    },
+  ] as const;
+
   return (
-    <div className="space-y-6">
-      {/* Header stats */}
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-5">
-        <div className="rounded-xl border border-purple-200 bg-purple-50 p-4">
-          <p className="text-2xl font-bold text-purple-800">{toCollectCount}</p>
-          <p className="text-xs text-purple-600">A cobrar</p>
-        </div>
-        <div className="rounded-xl border border-blue-200 bg-blue-50 p-4">
-          <p className="text-2xl font-bold text-blue-800">
-            {orders.filter((o) => o.status === "PAID").length}
-          </p>
-          <p className="text-xs text-blue-600">Pagos</p>
-        </div>
-        <div className="rounded-xl border border-orange-200 bg-orange-50 p-4">
-          <p className="text-2xl font-bold text-orange-800">
-            {orders.filter((o) => o.status === "PREPARING").length}
-          </p>
-          <p className="text-xs text-orange-600">Preparando</p>
-        </div>
-        <div className="rounded-xl border border-green-200 bg-green-50 p-4">
-          <p className="text-2xl font-bold text-green-800">
-            {orders.filter((o) => o.status === "READY_FOR_PICKUP").length}
-          </p>
-          <p className="text-xs text-green-600">Pronto</p>
-        </div>
-        <div className="rounded-xl border border-gray-200 bg-gray-50 p-4">
-          <p className="text-2xl font-bold text-gray-800">
-            {orders.filter((o) => o.status === "COMPLETED").length}
-          </p>
-          <p className="text-xs text-gray-600">Finalizados</p>
-        </div>
-      </div>
+    <div className="space-y-5">
+      {/* Contadores */}
+      <dl className="grid grid-cols-3 gap-2 sm:grid-cols-5 sm:gap-3">
+        {stats.map((stat) => (
+          <div
+            key={stat.label}
+            className={cn("min-w-0 rounded-2xl px-2.5 py-2.5 sm:px-3", STAT_TONE[stat.tone])}
+          >
+            <dd className="text-2xl font-semibold leading-8 tabular-nums">
+              {stat.value}
+            </dd>
+            <dt className="truncate text-[11px] font-medium sm:text-xs">{stat.label}</dt>
+          </div>
+        ))}
+      </dl>
 
       {soundBlocked && (
         <button
           type="button"
           onClick={() => void primeAudio().then((ok) => setSoundBlocked(!ok))}
-          className="flex w-full items-center gap-2 rounded-xl border border-amber-300 bg-amber-50 p-3 text-left text-sm text-amber-900"
+          className="flex min-h-11 w-full items-center gap-2 rounded-2xl bg-warning-surface p-3 text-left text-sm text-warning outline-none focus-visible:ring-2 focus-visible:ring-ring"
         >
-          <BellOff className="size-4 shrink-0" />
+          <BellOff className="size-4 shrink-0" aria-hidden />
           Som de novos pedidos bloqueado pelo navegador. Toque aqui (ou em
           qualquer lugar da página) para ativar.
         </button>
@@ -737,89 +765,102 @@ export function OrdersDashboard({
 
       {/* New order alert */}
       {newOrderAlert && (
-        <div className="flex items-center justify-between rounded-xl border border-blue-300 bg-blue-50 p-4">
-          <div className="flex items-center gap-2">
-            <Bell className="size-5 text-blue-600" />
-            <p className="text-sm font-medium text-blue-800">
+        <div
+          role="status"
+          className="flex flex-wrap items-center justify-between gap-2 rounded-2xl bg-info-surface p-3 pl-4"
+        >
+          <div className="flex min-w-0 items-center gap-2">
+            <Bell className="size-5 shrink-0 text-info" aria-hidden />
+            <p className="text-sm font-medium text-info">
               Novo(s) pedido(s) recebido(s)!
             </p>
           </div>
-          <Button
-            variant="outline"
-            size="sm"
-            onClick={() => setNewOrderAlert(false)}
-          >
+          <Button variant="outline" onClick={() => setNewOrderAlert(false)}>
             Dispensar
           </Button>
         </div>
       )}
 
-      {/* Complete by code */}
-      <div className="space-y-3 rounded-xl border border-border bg-card p-4">
-        <h3 className="flex items-center gap-2 text-sm font-semibold">
-          <Search className="size-4" />
-          Finalizar pedido por código
-        </h3>
-        <p className="text-xs text-muted-foreground">
-          Para retiradas na portaria. Entregas no quarto são finalizadas
-          direto no card do pedido, sem código.
-        </p>
-        <div className="flex gap-2">
-          <Input
-            value={pickupCodeInput}
-            onChange={(e) => setPickupCodeInput(e.target.value.toUpperCase())}
-            placeholder="Ex: A3F7K2"
-            className="h-10 font-mono uppercase tracking-widest"
-            maxLength={6}
-            onKeyDown={(e) => e.key === "Enter" && handleCompleteByCode()}
-          />
+      {/* Finalizar por código */}
+      <section
+        aria-labelledby="pickup-code-title"
+        className="space-y-3 rounded-2xl border border-border bg-card p-4"
+      >
+        <div className="space-y-1">
+          <h3
+            id="pickup-code-title"
+            className="flex items-center gap-2 text-sm font-semibold"
+          >
+            <Search className="size-4" aria-hidden />
+            Finalizar pedido por código
+          </h3>
+          <p className="text-xs text-muted-foreground">
+            Para retiradas na portaria. Entregas no quarto são finalizadas
+            direto no card do pedido, sem código.
+          </p>
+        </div>
+        <div className="flex items-end gap-2">
+          <LabeledField label="Código de retirada" className="min-w-0 flex-1 sm:max-w-xs">
+            <Input
+              value={pickupCodeInput}
+              onChange={(e) => setPickupCodeInput(e.target.value.toUpperCase())}
+              placeholder="Ex: A3F7K2"
+              className="h-11 font-mono uppercase tracking-widest"
+              maxLength={6}
+              autoCapitalize="characters"
+              autoComplete="off"
+              spellCheck={false}
+              onKeyDown={(e) => e.key === "Enter" && handleCompleteByCode()}
+            />
+          </LabeledField>
           <Button onClick={handleCompleteByCode} className="shrink-0">
             Finalizar
           </Button>
         </div>
         {completionError && (
-          <p className="text-sm text-destructive">{completionError}</p>
+          <p role="alert" className="text-sm text-danger">
+            {completionError}
+          </p>
         )}
         {completionSuccess && (
-          <p className="text-sm text-green-600">{completionSuccess}</p>
+          <p role="status" className="text-sm text-success">
+            {completionSuccess}
+          </p>
         )}
-      </div>
+      </section>
 
-      {/* Filter tabs */}
-      <div className="flex gap-2 overflow-x-auto pb-1">
-        {(
-          [
-            "ALL",
-            "TO_COLLECT",
-            "PAID",
-            "PREPARING",
-            "READY_FOR_PICKUP",
-            "COMPLETED",
-          ] as const
-        ).map((s) => (
+      {/* Filtros: fila que rola na horizontal */}
+      <div
+        role="group"
+        aria-label="Filtrar pedidos"
+        className="-mx-4 flex snap-x snap-proximity gap-2 overflow-x-auto overscroll-x-contain px-4 scroll-px-4 pb-1 [scrollbar-width:none] md:mx-0 md:px-0 [&::-webkit-scrollbar]:hidden"
+      >
+        {FILTERS.map((s) => (
           <button
             key={s}
+            type="button"
+            aria-pressed={filter === s}
             onClick={() => setFilter(s)}
-            className={`shrink-0 rounded-full px-4 py-2 text-xs font-medium transition-colors ${
+            className={cn(
+              "inline-flex h-11 shrink-0 snap-start items-center whitespace-nowrap rounded-full px-4 text-sm font-medium transition-colors",
+              "outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-ring",
               filter === s
-                ? "bg-foreground text-background"
-                : "bg-muted text-muted-foreground hover:bg-accent"
-            }`}
+                ? "bg-primary text-primary-foreground"
+                : "bg-muted-surface text-muted-foreground hover:text-foreground",
+            )}
           >
             {s === "ALL"
               ? `Todos (${orders.length})`
               : s === "TO_COLLECT"
                 ? `A cobrar (${toCollectCount})`
-                : `${statusConfig[s].label} (${orders.filter((o) => o.status === s).length})`}
+                : `${getOrderStatus(s, "admin").label} (${orders.filter((o) => o.status === s).length})`}
           </button>
         ))}
       </div>
 
-      {/* Orders list */}
+      {/* Lista de pedidos */}
       <div className="space-y-3">
         {filteredOrders.map((order) => {
-          const config = statusConfig[order.status] ?? statusConfig.PENDING;
-          const StatusIcon = config.icon;
           const isLoading = loadingActions.has(order.id);
           // Entrega no quarto e entrega a domicílio são "entregues" (sem
           // retirada por código); só a retirada na portaria usa o código.
@@ -827,66 +868,64 @@ export function OrdersDashboard({
             order.delivery_method === "ROOM_DELIVERY" ||
             order.delivery_method === "HOME_DELIVERY";
           const awaitingInPerson = isAwaitingInPersonPayment(order);
-          const statusLabel = awaitingInPerson
-            ? order.delivery_method === "ROOM_DELIVERY"
-              ? "A cobrar na entrega"
-              : "A cobrar na retirada"
-            : order.status === "READY_FOR_PICKUP" && isRoomDelivery
-              ? "Pronto p/ Entrega"
-              : config.label;
-          const statusColor = awaitingInPerson
-            ? "bg-purple-100 text-purple-800 border-purple-200"
-            : config.color;
-          const StatusBadgeIcon = awaitingInPerson ? HandCoins : StatusIcon;
+          const address = formatFullAddress(order);
+          const titleId = `order-${order.id}-title`;
 
           return (
             <article
               key={order.id}
-              className="space-y-3 rounded-xl border border-border bg-card p-4 transition-all"
+              aria-labelledby={titleId}
+              className="space-y-3 rounded-2xl border border-border bg-card p-4"
             >
-              <div className="flex items-center justify-between gap-2">
-                <div className="min-w-0">
-                  <h4 className="truncate font-medium">
-                    {order.customer_name}
-                  </h4>
-                  {order.customer_email && (
-                    <p className="text-xs text-muted-foreground">
-                      {order.customer_email}
-                    </p>
-                  )}
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {formatDate(order.created_at)} • {deliveryShortLabel(order)}{" "}
-                    • {formatCents(order.total_cents)}
-                  </p>
-                  <p className="mt-1 text-xs text-muted-foreground">
-                    {paymentSummary(order)}
-                    {order.channel === "RECEPTION"
-                      ? " • lançado na recepção"
-                      : ""}
-                  </p>
-                  {formatFullAddress(order) && (
-                    <p className="mt-1 text-xs text-muted-foreground">
-                      📍 {formatFullAddress(order)}
-                    </p>
-                  )}
-                </div>
-                <div className="flex shrink-0 flex-col items-end gap-1">
-                  <span
-                    className={`inline-flex items-center gap-1 rounded-full border px-3 py-1 text-xs font-medium ${statusColor}`}
-                  >
-                    <StatusBadgeIcon className="size-3" />
-                    {statusLabel}
-                  </span>
-                  {order.pickup_code && (
-                    <span className="font-mono text-xs tracking-wider text-muted-foreground">
-                      {order.pickup_code}
-                    </span>
-                  )}
-                </div>
+              <div className="flex items-start justify-between gap-3">
+                <h4
+                  id={titleId}
+                  className="min-w-0 flex-1 truncate text-base font-semibold"
+                >
+                  {order.customer_name}
+                </h4>
+                <p className="shrink-0 text-base font-semibold tabular-nums text-brand">
+                  {formatCents(order.total_cents)}
+                </p>
               </div>
 
-              {/* Action buttons based on status */}
               <div className="flex flex-wrap items-center gap-2">
+                <OrderCardStatus
+                  order={order}
+                  awaitingInPerson={awaitingInPerson}
+                  isRoomDelivery={isRoomDelivery}
+                />
+                {order.pickup_code && (
+                  <span className="rounded-md bg-muted-surface px-2 py-0.5 font-mono text-sm tracking-wider text-foreground">
+                    <span className="sr-only">Código de retirada </span>
+                    {order.pickup_code}
+                  </span>
+                )}
+              </div>
+
+              <div className="space-y-1 text-sm text-muted-foreground">
+                <p>
+                  {formatDate(order.created_at)} • {deliveryShortLabel(order)}
+                </p>
+                <p>
+                  {paymentSummary(order)}
+                  {order.channel === "RECEPTION"
+                    ? " • lançado na recepção"
+                    : ""}
+                </p>
+                {order.customer_email && (
+                  <p className="break-all text-xs">{order.customer_email}</p>
+                )}
+                {address && (
+                  <p className="flex gap-1.5 text-xs">
+                    <MapPin className="mt-0.5 size-3.5 shrink-0" aria-hidden />
+                    <span>{address}</span>
+                  </p>
+                )}
+              </div>
+
+              {/* Ações conforme o status (todas com 44px de altura) */}
+              <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
                 <OrderItemsButton
                   orderId={order.id}
                   customerName={order.customer_name}
@@ -897,15 +936,14 @@ export function OrdersDashboard({
                 {pointEnabled &&
                   (awaitingInPerson || isUnpaidPixAtMotel(order)) && (
                     <Button
-                      size="sm"
                       disabled={isLoading || pointCharging.has(order.id)}
                       onClick={() => handleChargeOnPoint(order.id)}
-                      className="text-xs"
+                      className="grow sm:grow-0"
                     >
                       {pointCharging.has(order.id) ? (
-                        <Loader2 className="mr-1 size-3 animate-spin" />
+                        <Loader2 className="animate-spin" aria-hidden />
                       ) : (
-                        <Smartphone className="mr-1 size-3" />
+                        <Smartphone aria-hidden />
                       )}
                       {pointCharging.has(order.id)
                         ? "Aguardando na maquininha"
@@ -919,8 +957,7 @@ export function OrdersDashboard({
                 {isUnpaidPixAtMotel(order) && (
                   <>
                     <Button
-                      size="sm"
-                      variant="outline"
+                      variant="secondary"
                       disabled={isLoading}
                       onClick={() =>
                         setConfirmAction({
@@ -929,14 +966,13 @@ export function OrdersDashboard({
                           method: "PIX",
                         })
                       }
-                      className="text-xs border-purple-200 text-purple-700 hover:bg-purple-50"
+                      className="grow sm:grow-0"
                     >
-                      <QrCode className="mr-1 size-3" />
+                      <QrCode aria-hidden />
                       {isLoading ? "..." : "Recebi Pix na maquininha"}
                     </Button>
                     <Button
-                      size="sm"
-                      variant="outline"
+                      variant="secondary"
                       disabled={isLoading}
                       onClick={() =>
                         setConfirmAction({
@@ -945,9 +981,9 @@ export function OrdersDashboard({
                           method: "CARD",
                         })
                       }
-                      className="text-xs border-purple-200 text-purple-700 hover:bg-purple-50"
+                      className="grow sm:grow-0"
                     >
-                      <CreditCard className="mr-1 size-3" />
+                      <CreditCard aria-hidden />
                       {isLoading ? "..." : "Recebi no cartão"}
                     </Button>
                   </>
@@ -957,8 +993,7 @@ export function OrdersDashboard({
                 {awaitingInPerson && (
                   <>
                     <Button
-                      size="sm"
-                      variant="outline"
+                      variant="secondary"
                       disabled={isLoading}
                       onClick={() =>
                         setConfirmAction({
@@ -967,14 +1002,13 @@ export function OrdersDashboard({
                           method: "CARD",
                         })
                       }
-                      className="text-xs border-purple-200 text-purple-700 hover:bg-purple-50"
+                      className="grow sm:grow-0"
                     >
-                      <CreditCard className="mr-1 size-3" />
+                      <CreditCard aria-hidden />
                       {isLoading ? "..." : "Recebi no cartão"}
                     </Button>
                     <Button
-                      size="sm"
-                      variant="outline"
+                      variant="secondary"
                       disabled={isLoading}
                       onClick={() =>
                         setConfirmAction({
@@ -983,14 +1017,13 @@ export function OrdersDashboard({
                           method: "CASH",
                         })
                       }
-                      className="text-xs border-purple-200 text-purple-700 hover:bg-purple-50"
+                      className="grow sm:grow-0"
                     >
-                      <Banknote className="mr-1 size-3" />
+                      <Banknote aria-hidden />
                       {isLoading ? "..." : "Recebi em dinheiro"}
                     </Button>
                     <Button
-                      size="sm"
-                      variant="outline"
+                      variant="secondary"
                       disabled={isLoading}
                       onClick={() =>
                         setConfirmAction({
@@ -999,9 +1032,9 @@ export function OrdersDashboard({
                           method: "PIX",
                         })
                       }
-                      className="text-xs border-purple-200 text-purple-700 hover:bg-purple-50"
+                      className="grow sm:grow-0"
                     >
-                      <QrCode className="mr-1 size-3" />
+                      <QrCode aria-hidden />
                       {isLoading ? "..." : "Recebi no Pix"}
                     </Button>
                   </>
@@ -1010,8 +1043,6 @@ export function OrdersDashboard({
                 {/* PAID → PREPARING */}
                 {order.status === "PAID" && (
                   <Button
-                    size="sm"
-                    variant="outline"
                     disabled={isLoading}
                     onClick={() =>
                       setConfirmAction({
@@ -1020,18 +1051,16 @@ export function OrdersDashboard({
                         newStatus: "PREPARING",
                       })
                     }
-                    className="text-xs border-orange-200 text-orange-700 hover:bg-orange-50"
+                    className="grow sm:grow-0"
                   >
                     {isLoading ? "..." : "Iniciar Preparo"}
-                    <ArrowRight className="ml-1 size-3" />
+                    <ArrowRight aria-hidden />
                   </Button>
                 )}
 
                 {/* PREPARING → READY_FOR_PICKUP */}
                 {order.status === "PREPARING" && (
                   <Button
-                    size="sm"
-                    variant="outline"
                     disabled={isLoading}
                     onClick={() =>
                       setConfirmAction({
@@ -1040,14 +1069,14 @@ export function OrdersDashboard({
                         newStatus: "READY_FOR_PICKUP",
                       })
                     }
-                    className="text-xs border-green-200 text-green-700 hover:bg-green-50"
+                    className="grow sm:grow-0"
                   >
                     {isLoading
                       ? "..."
                       : isRoomDelivery
                         ? "Pronto p/ Entrega"
                         : "Pronto p/ Retirada"}
-                    <ArrowRight className="ml-1 size-3" />
+                    <ArrowRight aria-hidden />
                   </Button>
                 )}
 
@@ -1057,8 +1086,6 @@ export function OrdersDashboard({
                 {(isAdmin || isRoomDelivery) &&
                   order.status === "READY_FOR_PICKUP" && (
                     <Button
-                      size="sm"
-                      variant="outline"
                       disabled={isLoading}
                       onClick={() =>
                         setConfirmAction({
@@ -1067,7 +1094,7 @@ export function OrdersDashboard({
                           newStatus: "COMPLETED",
                         })
                       }
-                      className="text-xs border-gray-300 text-gray-700 hover:bg-gray-50"
+                      className="grow sm:grow-0"
                     >
                       {isLoading
                         ? "..."
@@ -1076,7 +1103,7 @@ export function OrdersDashboard({
                           : order.delivery_method === "HOME_DELIVERY"
                             ? "Confirmar Entrega"
                             : "Finalizar Entrega"}
-                      <CheckCircle className="ml-1 size-3" />
+                      <CheckCircle aria-hidden />
                     </Button>
                   )}
 
@@ -1085,7 +1112,6 @@ export function OrdersDashboard({
                 {(isAdmin || awaitingInPerson) &&
                   !["COMPLETED", "CANCELLED", "EXPIRED"].includes(order.status) && (
                   <Button
-                    size="sm"
                     variant="ghost"
                     disabled={isLoading}
                     onClick={() =>
@@ -1095,7 +1121,7 @@ export function OrdersDashboard({
                         newStatus: "CANCELLED",
                       })
                     }
-                    className="text-xs text-muted-foreground hover:text-destructive"
+                    className="text-muted-foreground hover:text-danger"
                   >
                     Cancelar
                   </Button>
@@ -1103,7 +1129,6 @@ export function OrdersDashboard({
 
                 {isAdmin && isRefundable(order) && (
                   <Button
-                    size="sm"
                     variant="ghost"
                     disabled={isLoading}
                     onClick={() =>
@@ -1114,25 +1139,24 @@ export function OrdersDashboard({
                         restock: order.status !== "COMPLETED",
                       })
                     }
-                    className="text-xs text-muted-foreground hover:text-destructive"
+                    className="text-muted-foreground hover:text-danger"
                   >
-                    <Undo2 className="mr-1 size-3" />
+                    <Undo2 aria-hidden />
                     Estornar
                   </Button>
                 )}
 
                 {isAdmin && (
-                  <Button
-                    size="sm"
-                    variant="ghost"
+                  <IconButton
+                    aria-label={`Excluir pedido de ${order.customer_name} (#${order.id.slice(0, 8)})`}
                     disabled={isLoading}
                     onClick={() =>
                       setConfirmAction({ kind: "delete", orderId: order.id })
                     }
-                    className="text-xs text-destructive hover:text-destructive"
+                    className="ml-auto text-danger hover:bg-danger-surface hover:text-danger"
                   >
-                    <Trash2 className="size-3" />
-                  </Button>
+                    <Trash2 aria-hidden />
+                  </IconButton>
                 )}
               </div>
             </article>
@@ -1140,11 +1164,11 @@ export function OrdersDashboard({
         })}
 
         {filteredOrders.length === 0 && (
-          <div className="rounded-xl border border-dashed border-border p-8 text-center">
-            <p className="text-sm text-muted-foreground">
-              Nenhum pedido encontrado
-            </p>
-          </div>
+          <EmptyState
+            icon={<Package aria-hidden />}
+            title="Nenhum pedido encontrado"
+            size="sm"
+          />
         )}
       </div>
 
@@ -1190,7 +1214,7 @@ export function OrdersDashboard({
                   onClick={runConfirmedAction}
                   className={
                     confirmCopy.destructive
-                      ? "bg-destructive text-white hover:bg-destructive/90"
+                      ? buttonVariants({ variant: "destructive" })
                       : undefined
                   }
                 >

@@ -1,9 +1,10 @@
 import React from 'react';
-import type { Metadata } from 'next';
-import { Geist_Mono, Playfair_Display, Inter } from 'next/font/google';
+import type { Metadata, Viewport } from 'next';
+import { Fraunces, Inter } from 'next/font/google';
 import { Analytics } from '@vercel/analytics/next';
 import { SpeedInsights } from '@vercel/speed-insights/next';
-import { Toaster } from 'sonner';
+import { Toaster } from '@/components/ui/sonner';
+import { ThemeProvider } from '@/components/theme-provider';
 import { CartHydration } from '@/components/cart-hydration';
 import { CartBar } from '@/components/cart-bar';
 import { AgeGate } from '@/components/age-gate';
@@ -13,13 +14,51 @@ import { PageViewTracker } from '@/components/analytics/page-view-tracker';
 import { SITE_NAME, SITE_URL } from '@/lib/site';
 import './globals.css';
 
-// Geist Mono só aparece nos códigos de pedido: sem preload nas outras páginas.
-const _geistMono = Geist_Mono({ subsets: ['latin'], preload: false });
-const _playfair = Playfair_Display({
+// Inter no corpo (font-sans) e Fraunces nos títulos (font-display). As
+// variáveis entram no <html>; o @theme de globals.css as referencia, e o
+// next/font gera as faces de fallback com métricas ajustadas (sem CLS).
+//
+// Peso (meta: transferência e LCP perto da linha de base com Playfair):
+// - Fraunces só com o eixo opsz (o SOFT custava ~40 KB e era usado fixo).
+// - O itálico é outra instância, SEM preload: só aparece nas palavras de
+//   ênfase dos títulos e é baixado quando alguma aparece na tela.
+// - Sem Geist Mono: font-mono usa a mono do sistema (códigos de pedido).
+const inter = Inter({
   subsets: ['latin'],
-  variable: '--font-playfair',
+  variable: '--font-inter',
+  display: 'swap',
+  adjustFontFallback: true,
 });
-const _inter = Inter({ subsets: ['latin'], variable: '--font-inter' });
+const fraunces = Fraunces({
+  subsets: ['latin'],
+  variable: '--font-fraunces',
+  style: 'normal',
+  axes: ['opsz'],
+  display: 'swap',
+  // Sem preload: os 67 KB disputavam banda com a foto do LCP no 4G. A face
+  // de fallback tem métricas ajustadas, então a troca não gera CLS.
+  preload: false,
+  adjustFontFallback: true,
+});
+const frauncesItalic = Fraunces({
+  subsets: ['latin'],
+  variable: '--font-fraunces-italic',
+  style: 'italic',
+  axes: ['opsz'],
+  display: 'swap',
+  preload: false,
+  adjustFontFallback: true,
+});
+
+export const viewport: Viewport = {
+  width: 'device-width',
+  initialScale: 1,
+  viewportFit: 'cover',
+  themeColor: [
+    { media: '(prefers-color-scheme: light)', color: '#faf6f1' },
+    { media: '(prefers-color-scheme: dark)', color: '#140c14' },
+  ],
+};
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
@@ -55,27 +94,27 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang='pt-BR'>
-      <body className={`font-sans antialiased`}>
-        <CartHydration />
-        <RoomParamCapture />
-        <PageViewTracker />
-        {children}
-        <CartBar />
-        <WhatsappFab />
-        <AgeGate />
-        <Toaster
-          position='bottom-center'
-          mobileOffset={{ bottom: 88 }}
-          toastOptions={{
-            style: {
-              background: 'transparent',
-              border: 'none',
-              boxShadow: 'none',
-              padding: 0,
-            },
-          }}
-        />
+    <html
+      lang='pt-BR'
+      className={`${inter.variable} ${fraunces.variable} ${frauncesItalic.variable}`}
+      suppressHydrationWarning
+    >
+      <body className='font-sans antialiased'>
+        <ThemeProvider
+          attribute='class'
+          defaultTheme='light'
+          enableSystem={false}
+          disableTransitionOnChange
+        >
+          <CartHydration />
+          <RoomParamCapture />
+          <PageViewTracker />
+          {children}
+          <CartBar />
+          <WhatsappFab />
+          <AgeGate />
+          <Toaster />
+        </ThemeProvider>
         <Analytics />
         <SpeedInsights />
       </body>

@@ -4,17 +4,12 @@ import { formatCents, parseBrlToCents } from "@/lib/money";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Search,
-  Plus,
-  Minus,
   Trash2,
   QrCode,
-  Copy,
-  Check,
   Loader2,
   CheckCircle2,
   Store,
   BedDouble,
-  X,
   CreditCard,
   Banknote,
   HandCoins,
@@ -22,7 +17,13 @@ import {
   AlertTriangle,
 } from "lucide-react";
 import { Button } from "@/components/ui/button";
+import { IconButton } from "@/components/ui/icon-button";
 import { Input } from "@/components/ui/input";
+import { LabeledField } from "@/components/ui/labeled-field";
+import { PixPayment } from "@/components/ui/pix-payment";
+import { QuantityStepper } from "@/components/ui/quantity-stepper";
+import { ResponsiveSheet } from "@/components/ui/responsive-sheet";
+import { cn } from "@/lib/utils";
 import {
   createReceptionOrder,
   confirmInPersonPayment,
@@ -95,6 +96,18 @@ const POINT_STATE_MESSAGES: Partial<Record<PointState, string>> = {
   action_required: "A maquininha está pedindo uma ação — confira a tela dela.",
 };
 
+const MANUAL_ICON: Record<ManualMethod, typeof CreditCard> = {
+  CARD: CreditCard,
+  PIX: QrCode,
+  CASH: Banknote,
+};
+
+const MANUAL_LABEL: Record<ManualMethod, string> = {
+  CARD: "Recebi no cartão",
+  PIX: "Recebi no Pix",
+  CASH: "Recebi em dinheiro",
+};
+
 function lineKey(productId: string, variantId?: string) {
   return `${productId}:${variantId ?? "base"}`;
 }
@@ -132,9 +145,10 @@ export function ReceptionPos({
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [isConfirming, setIsConfirming] = useState(false);
   const [error, setError] = useState("");
-  const [copied, setCopied] = useState(false);
 
   const pollRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const orderRef = useRef<HTMLElement | null>(null);
+  const orderHeadingRef = useRef<HTMLHeadingElement | null>(null);
 
   const totalCents = useMemo(
     () => cart.reduce((sum, line) => sum + line.unitPriceCents * line.quantity, 0),
@@ -226,7 +240,6 @@ export function ReceptionPos({
     setPointState("waiting");
     setPaidMethod(null);
     setError("");
-    setCopied(false);
   };
 
   const startPolling = (id: string) => {
@@ -454,42 +467,46 @@ export function ReceptionPos({
     resetSale();
   };
 
-  const handleCopy = async () => {
-    if (!digitableLine) return;
-    await navigator.clipboard.writeText(digitableLine);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
+  const itemCount = cart.reduce((sum, line) => sum + line.quantity, 0);
+
+  const scrollToOrder = () => {
+    orderRef.current?.scrollIntoView({ behavior: "smooth", block: "start" });
+    orderHeadingRef.current?.focus({ preventScroll: true });
   };
 
-  const qrSrc = qrCodeBase64 ? `data:image/png;base64,${qrCodeBase64}` : null;
+  const errorBox = error ? (
+    <p role="alert" className="rounded-xl bg-danger-surface p-3 text-sm text-danger">
+      {error}
+    </p>
+  ) : null;
 
   // ---- PAID ----
   if (phase === "paid") {
     return (
-      <div className="mx-auto max-w-md space-y-4 rounded-2xl border border-green-200 bg-green-50 p-8 text-center">
-        <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-green-100">
-          <CheckCircle2 className="size-9 text-green-600" />
+      <div className="mx-auto max-w-md space-y-4 rounded-card bg-surface p-6 text-center shadow-paper sm:p-8">
+        <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-success-surface">
+          <CheckCircle2 className="size-9 text-success" aria-hidden />
         </div>
-        <h3 className="text-xl font-semibold text-green-800">Pagamento confirmado</h3>
+        <h3 className="font-display text-2xl text-success">Pagamento confirmado</h3>
         {paidMethod && PAID_METHOD_LABELS[paidMethod] && (
-          <p className="text-sm font-medium text-green-800">
+          <p className="text-sm font-medium text-foreground">
             {formatCents(totalCents)} — {PAID_METHOD_LABELS[paidMethod]}
           </p>
         )}
-        <p className="text-sm text-green-700">
+        <p className="text-sm text-muted-foreground">
           {deliveryMethod === "ROOM_DELIVERY"
             ? `Prepare o pedido e leve ao quarto ${roomNumber.trim()}.`
             : "Pode entregar o pedido ao cliente."}
         </p>
         {pickupCode && (
-          <div className="rounded-xl border border-green-200 bg-white p-3">
+          <div className="rounded-2xl bg-success-surface p-3">
             <p className="text-xs text-muted-foreground">Código de retirada</p>
             <p className="font-mono text-2xl font-bold tracking-widest text-foreground">
               {pickupCode}
             </p>
           </div>
         )}
-        <Button className="w-full rounded-xl" onClick={resetSale}>
+        <Button size="lg" className="w-full" onClick={resetSale}>
           Nova venda
         </Button>
       </div>
@@ -499,16 +516,16 @@ export function ReceptionPos({
   // ---- REGISTERED (cobrar na entrega) ----
   if (phase === "registered") {
     return (
-      <div className="mx-auto max-w-md space-y-4 rounded-2xl border border-purple-200 bg-purple-50 p-8 text-center">
-        <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-purple-100">
-          <HandCoins className="size-9 text-purple-700" />
+      <div className="mx-auto max-w-md space-y-4 rounded-card bg-surface p-6 text-center shadow-paper sm:p-8">
+        <div className="mx-auto flex size-16 items-center justify-center rounded-full bg-warning-surface">
+          <HandCoins className="size-9 text-warning" aria-hidden />
         </div>
-        <h3 className="text-xl font-semibold text-purple-900">
+        <h3 className="font-display text-2xl text-foreground">
           Pedido registrado — quarto {roomNumber.trim()}
         </h3>
-        <div className="rounded-xl border border-purple-200 bg-white p-3">
+        <div className="rounded-2xl bg-warning-surface p-3">
           <p className="text-xs text-muted-foreground">Cobrar na entrega</p>
-          <p className="text-2xl font-bold text-foreground">
+          <p className="text-2xl font-bold tabular-nums text-foreground">
             {formatCents(totalCents)}
           </p>
           <p className="text-xs text-muted-foreground">
@@ -517,22 +534,44 @@ export function ReceptionPos({
               : describeInPersonPayment(paymentMethod, cashChangeCents)}
           </p>
           {changeDueCents && (
-            <p className="mt-1 text-sm font-medium text-purple-800">
+            <p className="mt-1 text-sm font-medium text-warning">
               Levar {formatCents(changeDueCents)} de troco
             </p>
           )}
         </div>
-        <p className="text-sm text-purple-800">
+        <p className="text-sm text-muted-foreground">
           {paymentMethod === "POINT"
             ? "Na porta do quarto, toque em Cobrar na maquininha em Pedidos → A cobrar."
             : "Ao entregar, confirme o recebimento em Pedidos → A cobrar."}
         </p>
-        <Button className="w-full rounded-xl" onClick={resetSale}>
+        <Button size="lg" className="w-full" onClick={resetSale}>
           Nova venda
         </Button>
       </div>
     );
   }
+
+  /** Recebido por fora: cartão / Pix / dinheiro, em 3 colunas que cabem em 320. */
+  const manualButtons = (methods: ManualMethod[]) => (
+    <div className={cn("grid gap-2", methods.length === 3 ? "grid-cols-3" : "grid-cols-2")}>
+      {methods.map((method) => {
+        const Icon = MANUAL_ICON[method];
+        return (
+          <Button
+            key={method}
+            type="button"
+            variant="secondary"
+            className="h-auto min-h-14 flex-col gap-1 whitespace-normal px-2 py-2 text-sm leading-tight has-[>svg]:px-2"
+            onClick={() => handleMarkPaid(method)}
+            disabled={isConfirming}
+          >
+            <Icon aria-hidden />
+            {isConfirming ? "..." : MANUAL_LABEL[method]}
+          </Button>
+        );
+      })}
+    </div>
+  );
 
   // ---- POINT (aguardando na maquininha) ----
   if (phase === "point") {
@@ -546,30 +585,33 @@ export function ReceptionPos({
 
     return (
       <div className="mx-auto max-w-md space-y-4">
-        <div className="rounded-2xl border border-border bg-card p-6 text-center">
+        <div className="rounded-card bg-surface p-6 text-center shadow-paper">
           <p className="text-sm text-muted-foreground">Cobrar na maquininha</p>
-          <p className="mt-1 text-3xl font-bold text-foreground">
+          <p className="mt-1 text-3xl font-bold tabular-nums text-brand">
             {formatCents(totalCents)}
           </p>
 
           {isSubmitting ? (
-            <div className="flex flex-col items-center gap-3 py-8">
-              <Loader2 className="size-6 animate-spin text-primary" />
+            <div className="flex flex-col items-center gap-3 py-8" role="status">
+              <Loader2 className="size-6 animate-spin text-brand" aria-hidden />
               <p className="text-sm text-muted-foreground">
                 Enviando para a maquininha...
               </p>
             </div>
           ) : stateMessage ? (
-            <div className="mt-4 flex flex-col items-center gap-2 rounded-xl border border-amber-200 bg-amber-50 p-4 text-amber-900">
-              <AlertTriangle className="size-6" />
+            <div
+              role="alert"
+              className="mt-4 flex flex-col items-center gap-2 rounded-2xl bg-warning-surface p-4 text-warning"
+            >
+              <AlertTriangle className="size-6" aria-hidden />
               <p className="text-sm font-medium">{stateMessage}</p>
             </div>
           ) : pointState === "waiting" ? (
-            <div className="flex flex-col items-center gap-3 py-8">
-              <Smartphone className="size-10 text-primary" />
+            <div className="flex flex-col items-center gap-3 py-8" role="status">
+              <Smartphone className="size-10 text-brand" aria-hidden />
               <div className="flex items-center gap-2 text-sm text-muted-foreground">
-                <span className="relative flex size-2">
-                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-pastel-sage opacity-75" />
+                <span className="relative flex size-2" aria-hidden>
+                  <span className="absolute inline-flex size-full animate-ping rounded-full bg-pastel-sage opacity-75 motion-reduce:animate-none" />
                   <span className="relative inline-flex size-2 rounded-full bg-pastel-sage" />
                 </span>
                 Aguardando o cliente pagar na maquininha
@@ -584,7 +626,7 @@ export function ReceptionPos({
           {canRetry && orderId && (
             <Button
               type="button"
-              className="mt-4 w-full rounded-xl"
+              className="mt-4 w-full"
               onClick={() => sendToPoint(orderId)}
             >
               Enviar de novo para a maquininha
@@ -592,52 +634,17 @@ export function ReceptionPos({
           )}
         </div>
 
-        {error && (
-          <p className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
-            {error}
-          </p>
-        )}
+        {errorBox}
 
-        <div className="grid grid-cols-1 gap-2">
+        <div className="space-y-2">
           <p className="pt-1 text-center text-xs text-muted-foreground">
             Maquininha fora do ar ou cliente pagou de outro jeito?
           </p>
-          <div className="grid grid-cols-3 gap-2">
-            <Button
-              type="button"
-              variant="secondary"
-              className="h-auto rounded-xl py-2 text-xs"
-              onClick={() => handleMarkPaid("CARD")}
-              disabled={isConfirming}
-            >
-              <CreditCard className="mr-1 size-4" />
-              {isConfirming ? "..." : "Cartão"}
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              className="h-auto rounded-xl py-2 text-xs"
-              onClick={() => handleMarkPaid("PIX")}
-              disabled={isConfirming}
-            >
-              <QrCode className="mr-1 size-4" />
-              {isConfirming ? "..." : "Pix"}
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              className="h-auto rounded-xl py-2 text-xs"
-              onClick={() => handleMarkPaid("CASH")}
-              disabled={isConfirming}
-            >
-              <Banknote className="mr-1 size-4" />
-              {isConfirming ? "..." : "Dinheiro"}
-            </Button>
-          </div>
+          {manualButtons(["CARD", "PIX", "CASH"])}
           <Button
             type="button"
             variant="ghost"
-            className="rounded-xl text-muted-foreground"
+            className="w-full text-muted-foreground"
             onClick={handleCancelPointSale}
             disabled={isConfirming}
           >
@@ -655,121 +662,74 @@ export function ReceptionPos({
   if (phase === "paying") {
     return (
       <div className="mx-auto max-w-md space-y-4">
-        <div className="rounded-2xl border border-border bg-card p-6 text-center">
-          <div className="mb-3 flex items-center justify-center gap-2 text-sm text-muted-foreground">
-            <span className="relative flex size-2">
-              <span className="absolute inline-flex size-full animate-ping rounded-full bg-pastel-sage opacity-75" />
-              <span className="relative inline-flex size-2 rounded-full bg-pastel-sage" />
-            </span>
-            Aguardando pagamento — {formatCents(totalCents)}
+        {isSubmitting ? (
+          <div
+            role="status"
+            className="flex flex-col items-center gap-3 rounded-card bg-surface py-12 shadow-paper"
+          >
+            <Loader2 className="size-6 animate-spin text-brand" aria-hidden />
+            <p className="text-sm text-muted-foreground">Gerando QR Code...</p>
           </div>
-
-          {isSubmitting ? (
-            <div className="flex flex-col items-center gap-3 py-10">
-              <Loader2 className="size-6 animate-spin text-primary" />
-              <p className="text-sm text-muted-foreground">Gerando QR Code...</p>
-            </div>
-          ) : (
-            <div className="space-y-4">
-              {qrSrc ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={qrSrc}
-                  alt="QR Code PIX"
-                  className="mx-auto size-64 rounded-xl border border-border"
-                />
-              ) : ticketUrl ? (
-                <Button asChild className="w-full rounded-xl">
-                  <a href={ticketUrl} target="_blank" rel="noopener noreferrer">
-                    Abrir Pix
-                  </a>
-                </Button>
-              ) : (
-                <div className="flex flex-col items-center gap-2 py-6 text-muted-foreground">
-                  <QrCode className="size-8" />
-                  <p className="text-sm">QR não disponível — use copia e cola.</p>
-                </div>
-              )}
-
-              {digitableLine && (
-                <div className="rounded-xl border border-border bg-muted p-3 text-left">
-                  <p className="mb-1 text-xs text-muted-foreground">
-                    Pix Copia e Cola
-                  </p>
-                  <p className="break-all font-mono text-xs leading-relaxed">
-                    {digitableLine}
-                  </p>
-                  <Button
-                    type="button"
-                    variant="outline"
-                    size="sm"
-                    className="mt-2 h-8 w-full rounded-lg text-xs"
-                    onClick={handleCopy}
-                  >
-                    {copied ? (
-                      <>
-                        <Check className="mr-1 size-3" /> Copiado!
-                      </>
-                    ) : (
-                      <>
-                        <Copy className="mr-1 size-3" /> Copiar código
-                      </>
-                    )}
-                  </Button>
-                </div>
-              )}
-            </div>
-          )}
-        </div>
-
-        {error && (
-          <p className="rounded-lg border border-destructive/30 bg-destructive/10 p-3 text-sm text-destructive">
-            {error}
-          </p>
+        ) : qrCodeBase64 || digitableLine ? (
+          // Só o visual vem do kit; a geração e a consulta do Pix são as mesmas.
+          <PixPayment
+            layout="counter"
+            status="waiting"
+            amountCents={totalCents}
+            qrCodeBase64={qrCodeBase64 ?? undefined}
+            copyPasteCode={digitableLine ?? undefined}
+            summary={
+              deliveryMethod === "ROOM_DELIVERY" && roomNumber.trim()
+                ? `Venda na recepção · quarto ${roomNumber.trim()}`
+                : "Venda na recepção"
+            }
+          />
+        ) : (
+          <div className="flex flex-col items-center gap-3 rounded-card bg-surface p-6 text-center shadow-paper">
+            <p className="text-sm text-muted-foreground">
+              Aguardando pagamento —{" "}
+              <span className="font-semibold tabular-nums text-foreground">
+                {formatCents(totalCents)}
+              </span>
+            </p>
+            {ticketUrl ? (
+              <Button asChild size="lg" className="w-full">
+                <a href={ticketUrl} target="_blank" rel="noopener noreferrer">
+                  Abrir Pix
+                </a>
+              </Button>
+            ) : (
+              <div className="flex flex-col items-center gap-2 py-4 text-muted-foreground">
+                <QrCode className="size-8" aria-hidden />
+                <p className="text-sm">QR não disponível — use copia e cola.</p>
+              </div>
+            )}
+          </div>
         )}
 
-        <div className="grid grid-cols-1 gap-2">
+        {errorBox}
+
+        <div className="space-y-2">
           {pointEnabled && (
             <Button
               type="button"
               variant="outline"
-              className="rounded-xl"
+              className="w-full"
               onClick={handleSwitchToPoint}
               disabled={isConfirming || isSubmitting}
             >
-              <Smartphone className="mr-1 size-4" />
+              <Smartphone aria-hidden />
               Cobrar na maquininha
             </Button>
           )}
           <p className="pt-1 text-center text-xs text-muted-foreground">
             Cliente pagou de outro jeito?
           </p>
-          <div className="grid grid-cols-2 gap-2">
-            <Button
-              type="button"
-              variant="secondary"
-              className="rounded-xl"
-              onClick={() => handleMarkPaid("CARD")}
-              disabled={isConfirming}
-            >
-              <CreditCard className="mr-1 size-4" />
-              {isConfirming ? "..." : "Recebi no cartão"}
-            </Button>
-            <Button
-              type="button"
-              variant="secondary"
-              className="rounded-xl"
-              onClick={() => handleMarkPaid("CASH")}
-              disabled={isConfirming}
-            >
-              <Banknote className="mr-1 size-4" />
-              {isConfirming ? "..." : "Recebi em dinheiro"}
-            </Button>
-          </div>
+          {manualButtons(["CARD", "CASH"])}
           <Button
             type="button"
             variant="ghost"
-            className="rounded-xl text-muted-foreground"
+            className="w-full text-muted-foreground"
             onClick={resetSale}
           >
             Cancelar venda
@@ -783,13 +743,39 @@ export function ReceptionPos({
   }
 
   // ---- BUILDING ----
+  const paymentOptions = pointEnabled
+    ? ([
+        { method: "POINT", label: "Maquininha", icon: Smartphone },
+        { method: "PIX", label: "Pix na tela", icon: QrCode },
+        { method: "CASH", label: "Dinheiro", icon: Banknote },
+      ] as const)
+    : ([
+        { method: "CARD", label: "Cartão", icon: CreditCard },
+        { method: "CASH", label: "Dinheiro", icon: Banknote },
+        { method: "PIX", label: "Pix", icon: QrCode },
+      ] as const);
+
+  const optionClass = (selected: boolean) =>
+    cn(
+      "flex min-h-11 min-w-0 items-center justify-center gap-1.5 rounded-xl border px-2 py-2 text-sm font-medium transition-colors",
+      "outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-1",
+      selected
+        ? "border-brand bg-primary/30 text-brand ring-1 ring-brand"
+        : "border-border bg-surface-raised text-foreground hover:border-border-strong",
+    );
+
   return (
-    <div className="grid gap-6 lg:grid-cols-[1.4fr_1fr]">
+    <div className="grid min-w-0 grid-cols-1 gap-6 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
       {/* Catálogo */}
-      <section className="space-y-3">
+      <section aria-label="Produtos" className="min-w-0 space-y-3">
         <div className="relative">
-          <Search className="absolute left-3 top-3 size-4 text-muted-foreground" />
+          <Search
+            className="pointer-events-none absolute left-3 top-1/2 size-4 -translate-y-1/2 text-muted-foreground"
+            aria-hidden
+          />
           <Input
+            type="search"
+            aria-label="Buscar produto"
             value={search}
             onChange={(e) => setSearch(e.target.value)}
             placeholder="Buscar produto..."
@@ -797,35 +783,44 @@ export function ReceptionPos({
           />
         </div>
 
-        <div className="grid max-h-[60vh] grid-cols-2 gap-2 overflow-y-auto pr-1 sm:grid-cols-3">
+        {/* No celular a grade rola com a página (sem rolagem aninhada); no
+            desktop, ao lado do pedido, ela rola por dentro. */}
+        <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:max-h-[70vh] lg:overflow-y-auto lg:overscroll-contain lg:pr-1">
           {filteredProducts.map((product) => {
             const available =
               product.in_stock &&
               (product.variants.length > 0 || product.stock_quantity > 0);
+            const hasVariants = product.variants.length > 0;
             return (
               <button
                 key={product.id}
                 type="button"
                 disabled={!available}
+                aria-haspopup={hasVariants ? "dialog" : undefined}
                 onClick={() => handleProductClick(product)}
-                className="flex flex-col rounded-xl border border-border bg-card p-2 text-left transition hover:border-primary/50 disabled:cursor-not-allowed disabled:opacity-40"
+                className="flex min-h-16 min-w-0 flex-col rounded-2xl border border-border bg-surface-raised p-3 text-left transition-colors hover:border-brand/50 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
               >
-                <span className="line-clamp-2 text-xs font-medium text-foreground">
+                <span className="line-clamp-2 text-sm font-medium text-foreground">
                   {product.name}
                 </span>
                 <span className="mt-1 text-xs text-muted-foreground">
-                  {product.variants.length > 0
-                    ? "A partir de "
-                    : ""}
-                  {formatCents(
-                    product.variants.length > 0
-                      ? Math.min(...product.variants.map((v) => v.price_cents))
-                      : product.price_cents,
-                  )}
+                  {hasVariants ? "a partir de " : ""}
+                  <span className="font-semibold tabular-nums text-brand">
+                    {formatCents(
+                      hasVariants
+                        ? Math.min(...product.variants.map((v) => v.price_cents))
+                        : product.price_cents,
+                    )}
+                  </span>
                 </span>
-                {product.variants.length > 0 && (
-                  <span className="mt-0.5 text-[10px] text-primary">
-                    {product.variants.length} variantes
+                {hasVariants && (
+                  <span className="mt-0.5 text-xs text-muted-foreground">
+                    {product.variants.length} opções
+                  </span>
+                )}
+                {!available && (
+                  <span className="mt-0.5 text-xs text-muted-foreground">
+                    esgotado
                   </span>
                 )}
               </button>
@@ -840,180 +835,178 @@ export function ReceptionPos({
       </section>
 
       {/* Pedido */}
-      <section className="space-y-4 rounded-2xl border border-border bg-card p-4">
-        <h3 className="text-base font-semibold">Pedido</h3>
+      <section
+        ref={orderRef}
+        aria-labelledby="pos-order-title"
+        className="min-w-0 scroll-mt-32 space-y-4 rounded-card border border-border bg-card p-4"
+      >
+        <h3
+          id="pos-order-title"
+          ref={orderHeadingRef}
+          tabIndex={-1}
+          className="text-base font-semibold outline-none"
+        >
+          Pedido
+        </h3>
 
         {cart.length === 0 ? (
           <p className="py-6 text-center text-sm text-muted-foreground">
             Toque nos produtos para adicionar.
           </p>
         ) : (
-          <div className="space-y-2">
-            {cart.map((line) => (
-              <div
-                key={line.key}
-                className="flex items-center gap-2 rounded-lg border border-border p-2"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="truncate text-sm font-medium">
-                    {line.productName}
-                  </p>
-                  {line.variantLabel && (
-                    <p className="truncate text-xs text-muted-foreground">
-                      {line.variantLabel}
+          <ul aria-label="Itens do pedido" className="space-y-2">
+            {cart.map((line) => {
+              const nameId = `pos-line-${line.key.replace(/[^a-zA-Z0-9_-]/g, "-")}`;
+              const fullName = line.variantLabel
+                ? `${line.productName} (${line.variantLabel})`
+                : line.productName;
+              return (
+                <li
+                  key={line.key}
+                  aria-labelledby={nameId}
+                  className="space-y-2 rounded-xl border border-border p-3"
+                >
+                  <div className="flex items-start justify-between gap-2">
+                    <div className="min-w-0 flex-1">
+                      <p id={nameId} className="text-sm font-medium">
+                        <span className="block truncate">{line.productName}</span>
+                        {line.variantLabel && (
+                          <span className="block truncate text-xs font-normal text-muted-foreground">
+                            {line.variantLabel}
+                          </span>
+                        )}
+                      </p>
+                      <p className="text-xs text-muted-foreground tabular-nums">
+                        {formatCents(line.unitPriceCents)} cada
+                      </p>
+                    </div>
+                    <p className="shrink-0 text-sm font-semibold tabular-nums">
+                      {formatCents(line.unitPriceCents * line.quantity)}
                     </p>
-                  )}
-                  <p className="text-xs text-muted-foreground">
-                    {formatCents(line.unitPriceCents)}
-                  </p>
-                </div>
-                <div className="flex items-center gap-1">
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="outline"
-                    className="size-7 rounded-full"
-                    onClick={() => changeQty(line.key, -1)}
-                  >
-                    <Minus className="size-3" />
-                  </Button>
-                  <span className="w-6 text-center text-sm tabular-nums">
-                    {line.quantity}
-                  </span>
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="outline"
-                    className="size-7 rounded-full"
-                    onClick={() => changeQty(line.key, 1)}
-                  >
-                    <Plus className="size-3" />
-                  </Button>
-                  <Button
-                    type="button"
-                    size="icon"
-                    variant="ghost"
-                    className="size-7 rounded-full text-destructive"
-                    onClick={() => removeLine(line.key)}
-                  >
-                    <Trash2 className="size-3" />
-                  </Button>
-                </div>
-              </div>
-            ))}
-          </div>
+                  </div>
+                  <div className="flex items-center justify-between gap-2">
+                    {/* min 0: o "−" na quantidade 1 tira a linha, como antes. */}
+                    <QuantityStepper
+                      value={line.quantity}
+                      min={0}
+                      max={Math.max(line.maxStock, 1)}
+                      onChange={(next) => changeQty(line.key, next - line.quantity)}
+                      itemName={fullName}
+                      decreaseLabel={`Diminuir quantidade de ${fullName}`}
+                      increaseLabel={`Aumentar quantidade de ${fullName}`}
+                    />
+                    <IconButton
+                      aria-label={`Remover ${fullName}`}
+                      className="text-danger hover:bg-danger-surface hover:text-danger"
+                      onClick={() => removeLine(line.key)}
+                    >
+                      <Trash2 aria-hidden />
+                    </IconButton>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
         )}
 
         {/* Entrega */}
         <div className="space-y-2 border-t border-border pt-3">
-          <p className="text-xs font-medium text-muted-foreground">Entrega</p>
-          <div className="grid grid-cols-2 gap-2">
+          <p id="pos-delivery-label" className="text-xs font-medium text-muted-foreground">
+            Entrega
+          </p>
+          <div role="group" aria-labelledby="pos-delivery-label" className="grid grid-cols-2 gap-2">
             <button
               type="button"
+              aria-pressed={deliveryMethod === "MOTEL_PICKUP"}
               onClick={() => setDeliveryMethod("MOTEL_PICKUP")}
-              className={`flex items-center gap-2 rounded-lg border p-2 text-xs ${
-                deliveryMethod === "MOTEL_PICKUP"
-                  ? "border-primary bg-primary/5 ring-1 ring-primary"
-                  : "border-border"
-              }`}
+              className={optionClass(deliveryMethod === "MOTEL_PICKUP")}
             >
-              <Store className="size-4" /> Recepção
+              <Store className="size-4 shrink-0" aria-hidden /> Recepção
             </button>
             <button
               type="button"
+              aria-pressed={deliveryMethod === "ROOM_DELIVERY"}
               onClick={() => setDeliveryMethod("ROOM_DELIVERY")}
-              className={`flex items-center gap-2 rounded-lg border p-2 text-xs ${
-                deliveryMethod === "ROOM_DELIVERY"
-                  ? "border-primary bg-primary/5 ring-1 ring-primary"
-                  : "border-border"
-              }`}
+              className={optionClass(deliveryMethod === "ROOM_DELIVERY")}
             >
-              <BedDouble className="size-4" /> Quarto
+              <BedDouble className="size-4 shrink-0" aria-hidden /> Quarto
             </button>
           </div>
           {deliveryMethod === "ROOM_DELIVERY" && (
-            <Input
-              value={roomNumber}
-              onChange={(e) => setRoomNumber(e.target.value)}
-              inputMode="numeric"
-              placeholder="Número do quarto"
-              className="h-10 rounded-lg"
-            />
+            <LabeledField label="Número do quarto">
+              <Input
+                value={roomNumber}
+                onChange={(e) => setRoomNumber(e.target.value)}
+                inputMode="numeric"
+                placeholder="Ex.: 21"
+                className="h-11 rounded-xl"
+              />
+            </LabeledField>
           )}
-          <Input
-            value={customerName}
-            onChange={(e) => setCustomerName(e.target.value)}
-            placeholder="Nome do cliente (opcional)"
-            className="h-10 rounded-lg"
-          />
+          <LabeledField label="Nome do cliente" optional>
+            <Input
+              value={customerName}
+              onChange={(e) => setCustomerName(e.target.value)}
+              placeholder="Ex.: Ana"
+              autoComplete="off"
+              className="h-11 rounded-xl"
+            />
+          </LabeledField>
         </div>
 
         {/* Pagamento */}
         <div className="space-y-2 border-t border-border pt-3">
-          <p className="text-xs font-medium text-muted-foreground">Pagamento</p>
-          <div className="grid grid-cols-3 gap-2">
-            {(pointEnabled
-              ? ([
-                  { method: "POINT", label: "Maquininha", icon: Smartphone },
-                  { method: "PIX", label: "Pix na tela", icon: QrCode },
-                  { method: "CASH", label: "Dinheiro", icon: Banknote },
-                ] as const)
-              : ([
-                  { method: "CARD", label: "Cartão", icon: CreditCard },
-                  { method: "CASH", label: "Dinheiro", icon: Banknote },
-                  { method: "PIX", label: "Pix", icon: QrCode },
-                ] as const)
-            ).map((option) => {
+          <p id="pos-payment-label" className="text-xs font-medium text-muted-foreground">
+            Pagamento
+          </p>
+          <div role="group" aria-labelledby="pos-payment-label" className="grid grid-cols-3 gap-2">
+            {paymentOptions.map((option) => {
               const Icon = option.icon;
               return (
                 <button
                   key={option.method}
                   type="button"
+                  aria-pressed={paymentMethod === option.method}
                   onClick={() => setPaymentMethod(option.method)}
-                  className={`flex items-center justify-center gap-1.5 rounded-lg border p-2 text-xs ${
-                    paymentMethod === option.method
-                      ? "border-primary bg-primary/5 ring-1 ring-primary"
-                      : "border-border"
-                  }`}
+                  className={cn(
+                    optionClass(paymentMethod === option.method),
+                    "flex-col gap-1 text-center leading-tight sm:flex-row sm:gap-1.5",
+                  )}
                 >
-                  <Icon className="size-4" /> {option.label}
+                  <Icon className="size-4 shrink-0" aria-hidden /> {option.label}
                 </button>
               );
             })}
           </div>
           {paymentMethod === "CASH" && (
-            <>
+            <LabeledField
+              label="Troco para quanto?"
+              optional
+              hint={changeDueCents ? `Troco: ${formatCents(changeDueCents)}` : undefined}
+            >
               <Input
                 value={cashChangeFor}
                 onChange={(e) => setCashChangeFor(e.target.value)}
                 inputMode="decimal"
-                placeholder="Troco para quanto? (opcional)"
-                className="h-10 rounded-lg"
+                placeholder="Ex.: 50,00"
+                className="h-11 rounded-xl"
               />
-              {changeDueCents && (
-                <p className="text-xs text-muted-foreground">
-                  Troco: {formatCents(changeDueCents)}
-                </p>
-              )}
-            </>
+            </LabeledField>
           )}
         </div>
 
         <div className="flex items-center justify-between border-t border-border pt-3 text-lg font-semibold">
           <span>Total</span>
-          <span>{formatCents(totalCents)}</span>
+          <span className="tabular-nums text-brand">{formatCents(totalCents)}</span>
         </div>
 
-        {error && (
-          <p className="rounded-lg border border-destructive/30 bg-destructive/10 p-2 text-xs text-destructive">
-            {error}
-          </p>
-        )}
+        {errorBox}
 
         {paymentMethod === "PIX" ? (
           <Button
             type="button"
-            className="w-full rounded-xl"
+            size="lg"
+            className="w-full"
             onClick={handleGenerate}
             disabled={isSubmitting || cart.length === 0}
           >
@@ -1022,7 +1015,8 @@ export function ReceptionPos({
         ) : (
           <Button
             type="button"
-            className="w-full rounded-xl"
+            size="lg"
+            className="h-auto min-h-12 w-full whitespace-normal py-2 text-center leading-snug"
             onClick={handleInPersonSale}
             disabled={isSubmitting || cart.length === 0}
           >
@@ -1037,53 +1031,64 @@ export function ReceptionPos({
         )}
       </section>
 
-      {/* Seletor de variante */}
-      {variantPicker && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/40 p-4">
-          <div className="w-full max-w-sm space-y-3 rounded-2xl border border-border bg-card p-4">
-            <div className="flex items-center justify-between">
-              <h4 className="text-sm font-semibold">{variantPicker.name}</h4>
-              <Button
-                type="button"
-                size="icon"
-                variant="ghost"
-                className="size-7 rounded-full"
-                onClick={() => setVariantPicker(null)}
-              >
-                <X className="size-4" />
-              </Button>
-            </div>
-            <p className="text-xs text-muted-foreground">Escolha a variante:</p>
-            <div className="max-h-[50vh] space-y-2 overflow-y-auto">
-              {variantPicker.variants.map((variant) => {
-                const available = variant.in_stock && variant.stock_quantity > 0;
-                return (
-                  <button
-                    key={variant.id}
-                    type="button"
-                    disabled={!available}
-                    onClick={() => {
-                      addLine(variantPicker, variant);
-                      setVariantPicker(null);
-                    }}
-                    className="flex w-full items-center justify-between rounded-lg border border-border p-3 text-left text-sm transition hover:border-primary/50 disabled:cursor-not-allowed disabled:opacity-40"
-                  >
-                    <span>
-                      {variant.label}
-                      <span className="ml-2 text-xs text-muted-foreground">
-                        {available ? `${variant.stock_quantity} un.` : "esgotado"}
-                      </span>
-                    </span>
-                    <span className="font-medium">
-                      {formatCents(variant.price_cents)}
-                    </span>
-                  </button>
-                );
-              })}
-            </div>
-          </div>
+      {/* Atalho no celular: com a grade longa, o pedido fica lá embaixo. */}
+      {cart.length > 0 && (
+        <div className="sticky bottom-0 z-30 -mx-4 border-t border-border bg-background/95 px-4 pt-2 pb-[max(0.5rem,var(--safe-bottom))] backdrop-blur lg:hidden">
+          <Button
+            type="button"
+            variant="secondary"
+            className="w-full justify-between"
+            onClick={scrollToOrder}
+            data-testid="pos-review-bar"
+          >
+            <span>
+              Revisar pedido · {itemCount} {itemCount === 1 ? "item" : "itens"}
+            </span>
+            <span className="tabular-nums">{formatCents(totalCents)}</span>
+          </Button>
         </div>
       )}
+
+      {/* Seletor de opção (variante): bottom sheet no celular, dialog no desktop */}
+      <ResponsiveSheet
+        open={variantPicker !== null}
+        onOpenChange={(open) => {
+          if (!open) setVariantPicker(null);
+        }}
+        title={variantPicker?.name ?? "Escolha a opção"}
+        description="Escolha a opção:"
+        size="sm"
+        data-testid="pos-variant-picker"
+      >
+        <ul className="space-y-2 pb-1">
+          {variantPicker?.variants.map((variant) => {
+            const available = variant.in_stock && variant.stock_quantity > 0;
+            return (
+              <li key={variant.id}>
+                <button
+                  type="button"
+                  disabled={!available}
+                  onClick={() => {
+                    addLine(variantPicker, variant);
+                    setVariantPicker(null);
+                  }}
+                  className="flex min-h-12 w-full items-center justify-between gap-3 rounded-xl border border-border bg-surface-raised p-3 text-left text-sm transition-colors hover:border-brand/50 outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:cursor-not-allowed disabled:opacity-40"
+                >
+                  <span className="min-w-0">
+                    {variant.label}
+                    <span className="ml-2 text-xs text-muted-foreground">
+                      {available ? `${variant.stock_quantity} un.` : "esgotado"}
+                    </span>
+                  </span>
+                  <span className="shrink-0 font-semibold tabular-nums text-brand">
+                    {formatCents(variant.price_cents)}
+                  </span>
+                </button>
+              </li>
+            );
+          })}
+        </ul>
+      </ResponsiveSheet>
     </div>
   );
 }

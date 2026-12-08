@@ -46,7 +46,7 @@ export function AdultContentBlur({
                 <button
                   type="button"
                   onClick={() => setMode("unset")}
-                  className="min-h-11 rounded-full px-4 text-sm font-medium text-primary underline-offset-4 hover:underline"
+                  className="min-h-11 rounded-full px-4 text-sm font-medium text-brand underline-offset-4 hover:underline"
                 >
                   Mudar catálogo
                 </button>

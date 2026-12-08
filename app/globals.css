@@ -2,125 +2,272 @@
 @import 'tw-animate-css';
 
 @custom-variant dark (&:is(.dark *));
+/* Celular em retrato de tela baixa (320×568, 360×640): o hero encolhe para a
+   busca e as categorias entrarem na 1ª dobra. */
+@custom-variant short-phone (@media (max-width: 767px) and (max-height: 660px));
+/* Paisagem no celular (844×390, 568×320). */
+@custom-variant landscape-phone (@media (max-height: 500px) and (max-width: 1023px));
 
+/*
+ * Secret Boutique · Direção B "Bilhete Pastel"
+ *
+ * Regra da marca (a mesma dos impressos): tudo pastel; vinho só em texto,
+ * linha e foco, nunca como fundo. O botão primário é rosa pastel com rótulo
+ * vinho (9,57:1). Contrastes abaixo já verificados (WCAG 2.x, ver
+ * audit/identidade/README.md); não trocar valores sem recalcular.
+ *
+ * Nomes shadcn (background, primary, muted…) continuam valendo. Novos:
+ *   surface / surface-raised / muted-surface  superfícies em 3 níveis
+ *   brand          tinta da marca para texto, ícone, linha e seleção
+ *                  (vinho no claro, rosa aceso no escuro). Use text-brand,
+ *                  nunca text-primary: o primary agora é um fundo pastel.
+ *   primary-hover  fundo do primário no hover
+ *   border-strong  borda de campo/rádio (≥ 3:1, WCAG 1.4.11)
+ *   success|warning|danger|info (+ -surface)   status
+ *   overlay        scrim de sheet/dialog (+ --overlay-blur)
+ *   rating / rating-fill, whatsapp
+ */
 :root {
-  /* Warm cream/ivory base — preserved for elegance */
-  --background: oklch(0.975 0.005 85);
-  --foreground: oklch(0.22 0.01 50);
-  
-  /* Card with subtle warmth */
-  --card: oklch(0.99 0.004 85);
-  --card-foreground: oklch(0.22 0.01 50);
-  
-  --popover: oklch(0.99 0.004 85);
-  --popover-foreground: oklch(0.22 0.01 50);
-  
-  /* Deep wine/plum primary for luxury intimacy */
-  --primary: oklch(0.30 0.08 340);
-  --primary-foreground: oklch(0.97 0.01 340);
-  
-  /* Sage green pastel secondary */
+  /* Superfícies */
+  --background: oklch(0.975 0.008 75); /* foreground: 15,12:1 */
+  --surface: oklch(0.992 0.005 75); /* foreground: 15,89:1 */
+  --surface-raised: oklch(1 0 0); /* foreground: 16,26:1 */
+  --muted-surface: oklch(0.945 0.015 350);
+  --foreground: oklch(0.25 0.045 340); /* tinta ameixa */
+
+
+  /* Primário: rosa pastel + rótulo vinho (9,57:1; hover 8,32:1) */
+  --primary: oklch(0.85 0.075 352);
+  --primary-hover: oklch(0.81 0.09 352);
+  --primary-foreground: oklch(0.27 0.09 340);
+  /* Tinta da marca: vinho como texto sobre o background = 14,53:1 */
+  --brand: oklch(0.27 0.09 340);
+
+  /* Secundário: sálvia pastel (AAA) */
   --secondary: oklch(0.93 0.03 155);
   --secondary-foreground: oklch(0.28 0.04 155);
-  
-  /* Muted warm grays with slight rose tint */
-  --muted: oklch(0.93 0.008 350);
-  --muted-foreground: oklch(0.43 0.015 350);
-  
-  /* Accent — warm rose pastel with saturation */
-  --accent: oklch(0.89 0.06 10);
-  --accent-foreground: oklch(0.30 0.06 10);
-  
-  --destructive: oklch(0.55 0.22 25);
-  --destructive-foreground: oklch(0.55 0.22 25);
-  
-  /* Warm border tones with pastel rose hint */
-  --border: oklch(0.91 0.012 350);
-  --input: oklch(0.93 0.008 350);
-  --ring: oklch(0.60 0.06 340);
-  
+
+  /* Texto secundário: 6,47:1 no background, 5,89:1 no muted-surface */
+  --muted-foreground: oklch(0.47 0.035 340);
+
+  /* Acento lavanda: 9,91:1 */
+  --accent: oklch(0.89 0.05 300);
+  --accent-foreground: oklch(0.3 0.07 300);
+
+  /* Status (texto sobre background / sobre -surface) */
+  --success: oklch(0.43 0.08 155); /* 7,25 / 6,25 */
+  --success-surface: oklch(0.92 0.045 150);
+  --warning: oklch(0.47 0.1 55); /* 6,57 / 5,66 */
+  --warning-surface: oklch(0.93 0.05 60);
+  --danger: oklch(0.49 0.17 20); /* 6,38 / 5,64 */
+  --danger-surface: oklch(0.94 0.035 15);
+  --info: oklch(0.44 0.1 285); /* 7,45 / 6,27 */
+  --info-surface: oklch(0.92 0.04 295);
+
+
+  /* Linhas: border é decorativa; campos e rádios usam border-strong (3,77:1) */
+  --border: oklch(0.89 0.02 350);
+  --border-strong: oklch(0.6 0.05 345);
+  /* Foco: vinho 13,14:1, anel 2px + 2px de folga */
+  --ring: oklch(0.27 0.09 340);
+  --overlay: oklch(0.3 0.06 340 / 0.3);
+  --overlay-blur: 6px;
+
+
+  --whatsapp: #25d366;
+
   --chart-1: oklch(0.65 0.15 340);
-  --chart-2: oklch(0.70 0.08 155);
+  --chart-2: oklch(0.7 0.08 155);
   --chart-3: oklch(0.75 0.06 300);
-  --chart-4: oklch(0.80 0.10 60);
-  --chart-5: oklch(0.70 0.12 10);
-  
-  --radius: 0.75rem;
-  
-  /* Pastel palette for decorative elements */
+  --chart-4: oklch(0.8 0.1 60);
+  --chart-5: oklch(0.7 0.12 10);
+
+  /* Pastéis decorativos (fundos de seção e ícones) */
   --pastel-rose: oklch(0.88 0.06 350);
   --pastel-lavender: oklch(0.87 0.06 300);
-  --pastel-sage: oklch(0.90 0.04 150);
+  --pastel-sage: oklch(0.9 0.04 150);
   --pastel-peach: oklch(0.92 0.05 60);
-  
-  --sidebar: oklch(0.98 0.005 85);
-  --sidebar-foreground: oklch(0.22 0.01 50);
-  --sidebar-primary: oklch(0.30 0.08 340);
-  --sidebar-primary-foreground: oklch(0.97 0.01 340);
-  --sidebar-accent: oklch(0.93 0.03 155);
-  --sidebar-accent-foreground: oklch(0.28 0.04 155);
-  --sidebar-border: oklch(0.91 0.012 350);
-  --sidebar-ring: oklch(0.60 0.06 340);
+
+
+  --radius: 1rem;
+
+  /* Sombras: "papel" (filete interno + anel + sombra ameixa), hover rosado,
+     sheet e brilho do CTA */
+  --sh-sheet: 0 -16px 50px -16px oklch(0.3 0.06 340 / 0.28);
+  --sh-cta:
+    inset 0 0 0 1px oklch(0.27 0.09 340 / 0.18), 0 8px 18px -12px oklch(0.6 0.12 352 / 0.8);
+
+  /* Motion (use: duration-(--dur-base) ease-standard) */
+  --dur-fast: 140ms;
+  --dur-base: 220ms;
+  --dur-slow: 360ms;
+  --dur-sheet: 420ms;
+  --dur-sheet-exit: 260ms;
+  --dur-pulse: 320ms;
+  --dur-fly: 560ms;
+  --dur-breath: 2400ms;
+  --dur-shimmer: 1600ms;
+
+  color-scheme: light;
 }
 
+/*
+ * Aliases derivados. Uma custom property é resolvida onde é declarada e
+ * herdada já calculada: se estes aliases ficassem só no :root, um .dark
+ * aplicado numa subárvore (prévia escura, card de TV, seção escura) herdaria
+ * os valores claros. Declarados em `:root, .dark`, são recalculados em cada
+ * raiz de tema. O bloco .dark abaixo vem depois e ainda pode sobrescrever
+ * algum alias (ex.: --card).
+ */
+:root,
 .dark {
-  --background: oklch(0.16 0.01 50);
-  --foreground: oklch(0.96 0.005 85);
-  
-  --card: oklch(0.20 0.01 50);
-  --card-foreground: oklch(0.96 0.005 85);
-  
-  --popover: oklch(0.20 0.01 50);
-  --popover-foreground: oklch(0.96 0.005 85);
-  
-  --primary: oklch(0.96 0.005 85);
-  --primary-foreground: oklch(0.20 0.01 50);
-  
-  --secondary: oklch(0.28 0.01 50);
-  --secondary-foreground: oklch(0.96 0.005 85);
-  
-  --muted: oklch(0.28 0.01 50);
-  --muted-foreground: oklch(0.68 0.01 50);
-  
-  --accent: oklch(0.35 0.04 25);
-  --accent-foreground: oklch(0.96 0.005 85);
-  
-  --destructive: oklch(0.40 0.14 25);
-  --destructive-foreground: oklch(0.65 0.22 25);
-  
-  --border: oklch(0.30 0.01 50);
-  --input: oklch(0.30 0.01 50);
-  --ring: oklch(0.45 0.02 50);
-  
-  --chart-1: oklch(0.50 0.20 260);
-  --chart-2: oklch(0.70 0.15 160);
-  --chart-3: oklch(0.75 0.15 70);
-  --chart-4: oklch(0.65 0.22 300);
-  --chart-5: oklch(0.65 0.22 20);
-  
-  --sidebar: oklch(0.22 0.01 50);
-  --sidebar-foreground: oklch(0.96 0.005 85);
-  --sidebar-primary: oklch(0.50 0.20 260);
-  --sidebar-primary-foreground: oklch(0.96 0.005 85);
-  --sidebar-accent: oklch(0.28 0.01 50);
-  --sidebar-accent-foreground: oklch(0.96 0.005 85);
-  --sidebar-border: oklch(0.30 0.01 50);
-  --sidebar-ring: oklch(0.45 0.02 50);
+  --card: var(--surface-raised);
+  --card-foreground: var(--foreground);
+  --popover: var(--surface-raised);
+  --popover-foreground: var(--foreground);
+  --muted: var(--muted-surface);
+  --destructive: var(--danger);
+  --destructive-foreground: var(--danger-surface);
+  --input: var(--border-strong);
+  /* Avaliação: estrela cheia = vinho chapado (rosa aceso no escuro); vazia =
+     só o contorno border-strong. Cheia × vazia fica clara mesmo a 14px. */
+  --rating: var(--brand);
+  --rating-fill: var(--brand);
+  --rating-empty: var(--border-strong);
+  --sidebar: var(--surface);
+  --sidebar-foreground: var(--foreground);
+  --sidebar-primary: var(--primary);
+  --sidebar-primary-foreground: var(--primary-foreground);
+  --sidebar-accent: var(--muted-surface);
+  --sidebar-accent-foreground: var(--foreground);
+  --sidebar-border: var(--border);
+  --sidebar-ring: var(--ring);
+  --sh-paper:
+    inset 0 1px 0 oklch(1 0 0), 0 0 0 1px var(--border),
+    0 2px 6px -2px oklch(0.3 0.06 340 / 0.08);
+  --sh-hover: 0 0 0 1px var(--border), 0 14px 30px -14px oklch(0.55 0.1 350 / 0.45);
+  /* Safe areas (iOS com viewport-fit=cover) */
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-right: env(safe-area-inset-right, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --safe-left: env(safe-area-inset-left, 0px);
+  accent-color: var(--brand);
+}
+
+/*
+ * Tema escuro "Abajur" (emprestado da Direção C): berinjela quase preta,
+ * pastéis acesos. A elevação vem da luminosidade da superfície
+ * (0,17 → 0,21 → 0,255), não de sombra. Ativado pela classe .dark no <html>.
+ */
+.dark {
+  --background: oklch(0.17 0.02 330); /* foreground: 16,58:1 */
+  --surface: oklch(0.21 0.025 330); /* 15,41:1 */
+  --surface-raised: oklch(0.255 0.03 330); /* 13,77:1 */
+  --muted-surface: oklch(0.28 0.03 330);
+  --foreground: oklch(0.95 0.012 80);
+
+  --card: var(--surface);
+  --popover: var(--surface-raised);
+
+  --primary: oklch(0.86 0.075 352); /* rótulo 11,35:1 */
+  --primary-hover: oklch(0.9 0.06 352);
+  --primary-foreground: oklch(0.21 0.04 340);
+  --brand: oklch(0.86 0.075 352); /* como texto: 12,15:1 */
+
+  --secondary: oklch(0.27 0.04 155);
+  --secondary-foreground: oklch(0.82 0.09 155);
+
+  --muted-foreground: oklch(0.74 0.025 330); /* 8,23:1 */
+
+  --accent: oklch(0.86 0.06 300);
+  --accent-foreground: oklch(0.21 0.04 300); /* 11,49:1 */
+
+  --success: oklch(0.82 0.09 155);
+  --success-surface: oklch(0.27 0.04 155);
+  --warning: oklch(0.86 0.1 75);
+  --warning-surface: oklch(0.28 0.04 70);
+  --danger: oklch(0.74 0.14 20);
+  --danger-surface: oklch(0.27 0.05 20);
+  --info: oklch(0.82 0.08 270);
+  --info-surface: oklch(0.27 0.04 280);
+
+  --border: oklch(0.32 0.03 330);
+  --border-strong: oklch(0.55 0.04 330); /* 3,88:1 */
+  --ring: oklch(0.88 0.08 352); /* 12,83:1 */
+  --overlay: oklch(0.1 0.02 330 / 0.62);
+  --overlay-blur: 8px;
+
+  --chart-1: oklch(0.86 0.075 352);
+  --chart-2: oklch(0.82 0.09 155);
+  --chart-3: oklch(0.86 0.06 300);
+  --chart-4: oklch(0.86 0.1 75);
+  --chart-5: oklch(0.74 0.14 20);
+
+  /* Pastéis viram tons profundos para o texto creme continuar legível */
+  --pastel-rose: oklch(0.3 0.05 350);
+  --pastel-lavender: oklch(0.3 0.05 300);
+  --pastel-sage: oklch(0.3 0.04 150);
+  --pastel-peach: oklch(0.31 0.04 60);
+
+  --sh-paper: 0 0 0 1px var(--border);
+  --sh-hover: 0 0 0 1px oklch(0.36 0.03 330), 0 20px 40px -20px oklch(0 0 0 / 0.6);
+  --sh-sheet: 0 -16px 50px -16px oklch(0 0 0 / 0.6);
+  --sh-cta: 0 10px 30px -8px oklch(0.86 0.075 352 / 0.45);
+
+  --dur-fast: 120ms;
+  --dur-base: 240ms;
+  --dur-slow: 420ms;
+  --dur-sheet: 460ms;
+  --dur-pulse: 420ms;
+  --dur-breath: 2800ms;
+  --dur-shimmer: 1800ms;
+
+  color-scheme: dark;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  :root,
+  .dark {
+    --dur-fast: 1ms;
+    --dur-base: 1ms;
+    --dur-slow: 1ms;
+    --dur-sheet: 1ms;
+    --dur-sheet-exit: 1ms;
+    --dur-pulse: 1ms;
+    --dur-fly: 1ms;
+  }
 }
 
 @theme inline {
-  --font-sans: 'Playfair Display', 'Geist', 'Geist Fallback', serif;
-  --font-mono: 'Geist Mono', 'Geist Mono Fallback';
-  --font-body: 'Inter', 'Geist', 'Geist Fallback', sans-serif;
+  /* --font-inter / --font-fraunces / --font-fraunces-italic vêm do next/font
+     (app/layout.tsx) e já incluem a face de fallback com métricas ajustadas
+     (sem CLS na troca de fonte). font-sans = Inter (corpo); font-display =
+     Fraunces (títulos; nome único, não existe font-serif). O itálico é outra
+     família (carregada sob demanda, sem preload) e só entra nas palavras de
+     ênfase (ver @layer base). font-mono = mono do sistema: códigos de pedido
+     não justificam baixar uma fonte a mais. */
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+  --font-display: var(--font-fraunces), Georgia, 'Times New Roman', serif;
+  --font-display-italic:
+    var(--font-fraunces-italic), var(--font-fraunces), Georgia, 'Times New Roman', serif;
+  --font-mono:
+    ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', 'DejaVu Sans Mono',
+    monospace;
   --height-18: 4.5rem;
+
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-surface: var(--surface);
+  --color-surface-raised: var(--surface-raised);
+  --color-muted-surface: var(--muted-surface);
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
   --color-popover-foreground: var(--popover-foreground);
   --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
+  --color-brand: var(--brand);
   --color-secondary: var(--secondary);
   --color-secondary-foreground: var(--secondary-foreground);
   --color-muted: var(--muted);
@@ -129,18 +276,28 @@
   --color-accent-foreground: var(--accent-foreground);
   --color-destructive: var(--destructive);
   --color-destructive-foreground: var(--destructive-foreground);
+  --color-success: var(--success);
+  --color-success-surface: var(--success-surface);
+  --color-warning: var(--warning);
+  --color-warning-surface: var(--warning-surface);
+  --color-danger: var(--danger);
+  --color-danger-surface: var(--danger-surface);
+  --color-info: var(--info);
+  --color-info-surface: var(--info-surface);
   --color-border: var(--border);
+  --color-border-strong: var(--border-strong);
   --color-input: var(--input);
   --color-ring: var(--ring);
+  --color-overlay: var(--overlay);
+  --color-rating: var(--rating);
+  --color-rating-fill: var(--rating-fill);
+  --color-rating-empty: var(--rating-empty);
+  --color-whatsapp: var(--whatsapp);
   --color-chart-1: var(--chart-1);
   --color-chart-2: var(--chart-2);
   --color-chart-3: var(--chart-3);
   --color-chart-4: var(--chart-4);
   --color-chart-5: var(--chart-5);
-  --radius-sm: calc(var(--radius) - 4px);
-  --radius-md: calc(var(--radius) - 2px);
-  --radius-lg: var(--radius);
-  --radius-xl: calc(var(--radius) + 4px);
   --color-sidebar: var(--sidebar);
   --color-sidebar-foreground: var(--sidebar-foreground);
   --color-sidebar-primary: var(--sidebar-primary);
@@ -153,15 +310,234 @@
   --color-pastel-lavender: var(--pastel-lavender);
   --color-pastel-sage: var(--pastel-sage);
   --color-pastel-peach: var(--pastel-peach);
+
+  /* Raios: sm 8 · md 14 (campos) · lg 16 · xl 20 · card 28 · sheet 32 ·
+     arch = arco de fechadura (fotos, miniaturas, ícones de opção, vazio) */
+  --radius-sm: 8px;
+  --radius-md: 14px;
+  --radius-lg: var(--radius);
+  --radius-xl: calc(var(--radius) + 4px);
+  --radius-card: 28px;
+  --radius-sheet: 32px;
+  --radius-arch: 999px 999px 18px 18px;
+  --radius-arch-sm: 999px 999px 10px 10px;
+
+  --shadow-paper: var(--sh-paper);
+  --shadow-hover: var(--sh-hover);
+  --shadow-sheet: var(--sh-sheet);
+  --shadow-cta: var(--sh-cta);
+
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+  --ease-emph: cubic-bezier(0.34, 1.4, 0.64, 1);
+  --ease-fly: cubic-bezier(0.5, 0, 0.25, 1);
+  --ease-sheet: cubic-bezier(0.32, 0.72, 0, 1);
+  --ease-exit: cubic-bezier(0.4, 0, 1, 1);
+
+  --animate-breath: breath var(--dur-breath) var(--ease-standard) infinite;
+  --animate-shimmer: shimmer var(--dur-shimmer) linear infinite;
+  /* Ping do FAB do WhatsApp: escala 1,35 (o ping do Tailwind vai a 2× e
+     passava da borda da tela: 56px + 16px de margem). */
+  --animate-ping-soft: ping-soft 1.2s cubic-bezier(0, 0, 0.2, 1) infinite;
+
+  @keyframes breath {
+    0%,
+    100% {
+      box-shadow: 0 0 0 0 oklch(0.85 0.075 352 / 0.9);
+    }
+    50% {
+      box-shadow: 0 0 0 10px transparent;
+    }
+  }
+  @keyframes ping-soft {
+    75%,
+    100% {
+      transform: scale(1.35);
+      opacity: 0;
+    }
+  }
+  @keyframes shimmer {
+    from {
+      background-position: 200% 0;
+    }
+    to {
+      background-position: -200% 0;
+    }
+  }
+}
+
+/* Safe-area (iOS): pt-safe, pb-safe, pl-safe, pr-safe, px-safe, mb-safe,
+   top-safe, bottom-safe. Para somar a um valor: pb-[calc(1rem+var(--safe-bottom))]. */
+@utility pt-safe {
+  padding-top: var(--safe-top);
+}
+@utility pb-safe {
+  padding-bottom: var(--safe-bottom);
+}
+@utility pl-safe {
+  padding-left: var(--safe-left);
+}
+@utility pr-safe {
+  padding-right: var(--safe-right);
+}
+@utility px-safe {
+  padding-left: var(--safe-left);
+  padding-right: var(--safe-right);
+}
+@utility mb-safe {
+  margin-bottom: var(--safe-bottom);
+}
+@utility top-safe {
+  top: var(--safe-top);
+}
+@utility bottom-safe {
+  bottom: var(--safe-bottom);
+}
+
+/* Números tabulares e alinhados (preços, totais, contadores) */
+@utility tnum {
+  font-variant-numeric: tabular-nums lining-nums;
+}
+/* Legenda em caixa alta (Inter 650, +0,09em) */
+@utility text-caption {
+  font-size: 11.5px;
+  line-height: 16px;
+  font-weight: 650;
+  letter-spacing: 0.09em;
+  text-transform: uppercase;
+}
+
+/* Papéis tipográficos da Direção B (Fraunces). Ênfase dentro deles: <em>. */
+@utility text-display {
+  font-family: var(--font-display);
+  font-size: 38px;
+  line-height: 42px;
+  font-weight: 450;
+  letter-spacing: -0.025em;
+}
+@utility text-h1 {
+  font-family: var(--font-display);
+  font-size: 27px;
+  line-height: 32px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
+}
+@utility text-h2 {
+  font-family: var(--font-display);
+  font-size: 22px;
+  line-height: 28px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
 }
 
 @layer base {
   * {
     @apply border-border outline-ring/50;
   }
-  body {
-    @apply bg-background text-foreground antialiased;
+  html {
+    -webkit-text-size-adjust: 100%;
+    -webkit-tap-highlight-color: transparent;
   }
+  body {
+    @apply bg-background text-foreground font-sans antialiased;
+  }
+  /* Títulos de página/seção na Fraunces 500 (spec: h1/h2 500, display 450);
+     h3 em diante seguem a Inter. */
+  h1,
+  h2,
+  .font-display {
+    font-optical-sizing: auto;
+  }
+  h1,
+  h2 {
+    font-family: var(--font-display);
+    font-weight: 500;
+  }
+  /* Ênfase da voz "bilhete": Fraunces itálico 400 na cor da marca. Sem o
+     itálico o vinho fica quase igual à tinta ameixa do texto (0,27 × 0,25).
+     :where() = especificidade zero, então utilitários da tela vencem. */
+  :where(h1, h2, .font-display, .text-display, .text-h1, .text-h2)
+    :where(em, i, .text-brand) {
+    font-family: var(--font-display-italic);
+    font-style: italic;
+    font-weight: 400;
+  }
+  :where(h1, h2, .font-display, .text-display, .text-h1, .text-h2) :where(em, i) {
+    color: var(--brand);
+  }
+  /* Foco visível padrão para controles sem estilo próprio: anel de 2px com
+     2px de folga (vinho no claro, rosa no escuro). */
+  :focus-visible {
+    outline: 2px solid var(--ring);
+    outline-offset: 2px;
+  }
+  /* Ícones lucide com traço 1,5 (combina com a Fraunces). */
+  .lucide {
+    stroke-width: 1.5;
+  }
+}
+
+/* Toaster no celular (regra do sonner é max-width: 600px). O sonner usa
+   left + width:100% no <ol> e width calc(100% - 2×left) no toast, o que passa
+   da tela (em 320px o toast ia até x=357 e a página "abria" para o lado).
+   Aqui: preso entre left/right (16px + safe-area), largura automática.
+   Seletor .toaster[...] para vencer o CSS que o sonner injeta depois. */
+@media (max-width: 600px) {
+  .toaster[data-sonner-toaster] {
+    left: var(--mobile-offset-left);
+    right: var(--mobile-offset-right);
+    width: auto;
+    max-width: none;
+    transform: none;
+  }
+  .toaster[data-sonner-toaster] [data-sonner-toast] {
+    left: 0;
+    right: 0;
+    width: 100%;
+  }
+}
+
+/* Toaster (sonner): toasts padrão (os custom ficam de fora, data-styled=false)
+   com as cores do kit. As cores vêm das variáveis --normal-* do Toaster. */
+.toaster [data-sonner-toast][data-styled='true'] {
+  font-family: var(--font-sans);
+  border-radius: var(--radius-lg);
+  box-shadow: var(--sh-hover);
+  padding: 14px 16px;
+  gap: 10px;
+}
+.toaster [data-sonner-toast][data-styled='true'] [data-title] {
+  font-size: 14px;
+  line-height: 20px;
+  font-weight: 600;
+}
+.toaster [data-sonner-toast][data-styled='true'] [data-description] {
+  color: var(--muted-foreground);
+}
+.toaster [data-sonner-toast][data-styled='true'] [data-button] {
+  position: relative;
+  height: 36px;
+  padding: 0 14px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 600;
+  background: var(--primary);
+  color: var(--primary-foreground);
+  box-shadow: inset 0 0 0 1px color-mix(in oklch, var(--primary-foreground) 18%, transparent);
+}
+/* Área de toque de 44px sem aumentar o botão (visual de 36px). */
+.toaster [data-sonner-toast][data-styled='true'] [data-button]::after {
+  content: '';
+  position: absolute;
+  inset: -4px -2px;
+}
+.toaster [data-sonner-toast][data-styled='true'] [data-button][data-cancel] {
+  background: var(--muted-surface);
+  color: var(--foreground);
+  box-shadow: none;
+}
+.toaster [data-sonner-toast][data-styled='true'] [data-button]:focus-visible {
+  outline: 2px solid var(--ring);
+  outline-offset: 2px;
 }
 
 /* Custom scrollbar hide utility */

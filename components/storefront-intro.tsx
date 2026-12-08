@@ -14,9 +14,9 @@ import { STORE_HOURS_LABEL } from "@/lib/site";
 export function StorefrontIntro({ categories }: { categories: string[] }) {
   return (
     <section className="border-t border-border/50 bg-gradient-to-b from-background to-pastel-lavender/10">
-      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:px-6 md:py-16 lg:grid-cols-[1.4fr_1fr]">
-        <div className="space-y-4" style={{ fontFamily: "Inter, sans-serif" }}>
-          <h2 className="font-sans text-2xl font-semibold text-foreground md:text-3xl">
+      <div className="mx-auto grid max-w-7xl gap-10 px-4 py-12 md:px-6 md:py-16 lg:grid-cols-[minmax(0,1.4fr)_minmax(0,1fr)]">
+        <div className="space-y-4">
+          <h2 className="text-h2 text-foreground md:text-3xl md:leading-tight">
             Sex shop em Pitangueiras, sem cadastro e sem exposição
           </h2>
           <p className="leading-relaxed text-muted-foreground">
@@ -36,7 +36,7 @@ export function StorefrontIntro({ categories }: { categories: string[] }) {
             Quer entender cada etapa?{" "}
             <Link
               href="/como-funciona"
-              className="font-medium text-primary underline-offset-4 hover:underline"
+              className="font-medium text-brand underline-offset-4 hover:underline"
             >
               Veja como funciona a compra anônima
             </Link>
@@ -48,12 +48,12 @@ export function StorefrontIntro({ categories }: { categories: string[] }) {
           <nav aria-labelledby="entrega-cidades">
             <h3
               id="entrega-cidades"
-              className="mb-3 flex items-center gap-2 font-sans text-lg font-semibold text-foreground"
+              className="mb-3 flex items-center gap-2 text-[17px] font-semibold leading-6 text-foreground"
             >
-              <MapPin className="size-4 text-primary" />
+              <MapPin className="size-4 text-brand" />
               Entrega por motoboy
             </h3>
-            <ul className="space-y-1" style={{ fontFamily: "Inter, sans-serif" }}>
+            <ul className="space-y-1">
               {DELIVERY_ZONES.map((zone) => (
                 <li key={zone.city}>
                   <Link
@@ -70,7 +70,6 @@ export function StorefrontIntro({ categories }: { categories: string[] }) {
             </ul>
             <p
               className="mt-2 px-3 text-xs text-muted-foreground"
-              style={{ fontFamily: "Inter, sans-serif" }}
             >
               Pedido mínimo para entrega:{" "}
               {formatCents(MIN_HOME_DELIVERY_SUBTOTAL_CENTS)}.
@@ -81,14 +80,13 @@ export function StorefrontIntro({ categories }: { categories: string[] }) {
             <nav aria-labelledby="categorias">
               <h3
                 id="categorias"
-                className="mb-3 flex items-center gap-2 font-sans text-lg font-semibold text-foreground"
+                className="mb-3 flex items-center gap-2 text-[17px] font-semibold leading-6 text-foreground"
               >
-                <Tag className="size-4 text-primary" />
+                <Tag className="size-4 text-brand" />
                 Categorias
               </h3>
               <ul
                 className="flex flex-wrap gap-2"
-                style={{ fontFamily: "Inter, sans-serif" }}
               >
                 {categories.map((category) => (
                   <li key={category}>

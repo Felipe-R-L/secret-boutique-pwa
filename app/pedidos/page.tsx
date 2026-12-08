@@ -3,59 +3,36 @@
 import { formatCents } from '@/lib/money';
 import { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
-import {
-  ArrowLeft,
-  Package,
-  Clock,
-  CheckCircle,
-  RefreshCw,
-  ShoppingBag,
-} from 'lucide-react';
+import { ArrowRight, KeyRound, QrCode, RefreshCw } from 'lucide-react';
+import { AppBar, AppBarHomeLink } from '@/components/ui/app-bar';
 import { Button } from '@/components/ui/button';
+import { EmptyState } from '@/components/ui/empty-state';
+import { Skeleton } from '@/components/ui/skeleton';
+import { OrderStatusBadge, StatusBadge } from '@/components/ui/status-badge';
 import { useOrderHistoryStore } from '@/lib/store/order-history-store';
+
+const FINAL_STATUSES = ['COMPLETED', 'CANCELLED', 'EXPIRED'];
+const PAID_STATUSES = ['PAID', 'PREPARING', 'READY_FOR_PICKUP', 'COMPLETED'];
 
 function OrdersSkeleton() {
   return (
-    <div className='animate-pulse space-y-4'>
-      <div className='h-4 w-52 rounded bg-muted' />
+    <div className='space-y-4' aria-busy='true'>
+      <Skeleton className='h-4 w-52' />
       {[0, 1].map(index => (
-        <div
-          key={index}
-          className='space-y-3 rounded-2xl border border-border bg-card p-4'
-        >
-          <div className='flex items-start justify-between gap-2'>
-            <div className='space-y-2'>
-              <div className='h-3 w-20 rounded bg-muted' />
-              <div className='h-4 w-32 rounded bg-muted' />
-            </div>
-            <div className='h-6 w-28 rounded-full bg-muted' />
-          </div>
-          <div className='h-16 rounded-xl bg-muted' />
-          <div className='flex items-center justify-between'>
-            <div className='h-4 w-20 rounded bg-muted' />
-            <div className='h-8 w-24 rounded bg-muted' />
-          </div>
-        </div>
+        <Skeleton key={index} className='h-44 w-full rounded-card' />
       ))}
     </div>
   );
 }
 
-const statusLabels: Record<string, { label: string; color: string }> = {
-  PENDING: {
-    label: 'Aguardando Pagamento',
-    color: 'bg-yellow-100 text-yellow-800',
-  },
-  PAID: { label: 'Pagamento Confirmado', color: 'bg-blue-100 text-blue-800' },
-  PREPARING: { label: 'Em Preparo', color: 'bg-orange-100 text-orange-800' },
-  READY_FOR_PICKUP: {
-    label: 'Pronto p/ Retirada',
-    color: 'bg-green-100 text-green-800',
-  },
-  COMPLETED: { label: 'Finalizado', color: 'bg-gray-100 text-gray-600' },
-  CANCELLED: { label: 'Cancelado', color: 'bg-red-100 text-red-800' },
-  EXPIRED: { label: 'Expirado', color: 'bg-gray-100 text-gray-500' },
-};
+function deliveryText(deliveryMethod?: string, roomNumber?: string | null) {
+  if (deliveryMethod === 'ROOM_DELIVERY') {
+    return roomNumber ? `Entrega no quarto ${roomNumber}` : 'Entrega no quarto';
+  }
+  if (deliveryMethod === 'HOME_DELIVERY') return 'Entrega por motoboy';
+  if (deliveryMethod === 'MOTEL_PICKUP') return 'Retirada na recepção';
+  return null;
+}
 
 export default function MeusPedidosPage() {
   const orders = useOrderHistoryStore(s => s.orders);
@@ -102,10 +79,7 @@ export default function MeusPedidosPage() {
   useEffect(() => {
     if (!mounted) return;
     orders.forEach(order => {
-      if (
-        !order.status ||
-        !['COMPLETED', 'CANCELLED', 'EXPIRED'].includes(order.status)
-      ) {
+      if (!order.status || !FINAL_STATUSES.includes(order.status)) {
         refreshStatus(order.orderId);
       }
     });
@@ -121,123 +95,150 @@ export default function MeusPedidosPage() {
     });
 
   return (
-    <div className='min-h-screen bg-background'>
-      <header className='sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur'>
-        <div className='flex h-14 items-center gap-3 px-4'>
-          <Button variant='ghost' size='icon' asChild>
-            <Link href='/' aria-label='Voltar'>
-              <ArrowLeft className='size-5' />
-            </Link>
-          </Button>
-          <h1 className='text-lg font-semibold text-foreground'>
-            Meus Pedidos
-          </h1>
-        </div>
-      </header>
+    <div className='min-h-dvh bg-background'>
+      <AppBar title='Meus Pedidos' backHref='/' actions={<AppBarHomeLink />} innerClassName='max-w-2xl md:px-3' />
 
-      <main className='mx-auto w-full max-w-2xl p-4 md:px-6 md:py-6'>
+      <main className='mx-auto w-full max-w-2xl px-4 pb-[calc(2rem+var(--safe-bottom,0px))] pt-5 md:px-6'>
         {!mounted ? (
           <OrdersSkeleton />
         ) : orders.length === 0 ? (
-          <div className='flex flex-col items-center justify-center py-16 text-center'>
-            <div className='mb-4 flex size-20 items-center justify-center rounded-full bg-pastel-lavender/20'>
-              <ShoppingBag className='size-9 text-muted-foreground' />
-            </div>
-            <h2 className='text-lg font-medium text-foreground'>
-              Nenhum pedido ainda
-            </h2>
-            <p
-              className='mt-1 text-sm text-muted-foreground'
-              style={{ fontFamily: 'Inter, sans-serif' }}
-            >
-              Seus pedidos aparecerão aqui automaticamente
-            </p>
-            <Button asChild className='mt-6 h-12 rounded-full px-6'>
-              <Link href='/'>Explorar Catálogo</Link>
-            </Button>
-          </div>
+          <EmptyState
+            title='Nenhum pedido ainda'
+            description='Seus pedidos aparecem aqui sozinhos, salvos neste aparelho.'
+            action={
+              <Button asChild size='lg'>
+                <Link href='/'>
+                  Explorar catálogo
+                  <ArrowRight aria-hidden='true' />
+                </Link>
+              </Button>
+            }
+          />
         ) : (
           <div className='space-y-4'>
-            <p
-              className='text-sm text-muted-foreground'
-              style={{ fontFamily: 'Inter, sans-serif' }}
-            >
+            <p className='text-sm text-muted-foreground'>
               Histórico salvo neste dispositivo
             </p>
 
-            {orders.map(order => {
-              const inPersonPending =
-                (order.status ?? 'PENDING') === 'PENDING' &&
-                (order.paymentMethod === 'CARD' ||
-                  order.paymentMethod === 'CASH');
-              const status = inPersonPending
-                ? {
-                    label:
-                      order.deliveryMethod === 'ROOM_DELIVERY'
-                        ? 'Pagar na entrega'
-                        : 'Pagar na retirada',
-                    color: 'bg-yellow-100 text-yellow-800',
-                  }
-                : (statusLabels[order.status ?? 'PENDING'] ??
-                  statusLabels.PENDING);
-              const isRefreshing = refreshing.has(order.orderId);
+            <ul className='space-y-4'>
+              {orders.map(order => {
+                const status = order.status ?? 'PENDING';
+                const shortId = order.orderId.slice(0, 8);
+                const isPix = order.paymentMethod === 'PIX';
+                const inPerson =
+                  order.paymentMethod === 'CARD' ||
+                  order.paymentMethod === 'CASH';
+                const isRoom = order.deliveryMethod === 'ROOM_DELIVERY';
+                const inPersonPending = status === 'PENDING' && inPerson;
+                const pixPending = status === 'PENDING' && isPix;
+                // Código só vale para retirar: some no Pix ainda não pago e na
+                // entrega no quarto paga na porta.
+                const showCode =
+                  !!order.pickupCode &&
+                  !(isRoom && inPerson) &&
+                  !(isPix && !PAID_STATUSES.includes(status)) &&
+                  !['CANCELLED', 'EXPIRED'].includes(status);
+                const isRefreshing = refreshing.has(order.orderId);
+                const delivery = deliveryText(
+                  order.deliveryMethod,
+                  order.roomNumber,
+                );
+                const titleId = `order-${order.orderId}`;
 
-              return (
-                <div
-                  key={order.orderId}
-                  className='space-y-3 rounded-2xl border border-border bg-card p-4'
-                >
-                  <div className='flex items-start justify-between gap-2'>
-                    <div>
-                      <p className='font-mono text-xs text-muted-foreground'>
-                        #{order.orderId.slice(0, 8)}
-                      </p>
-                      <p className='text-sm text-muted-foreground'>
-                        {formatDate(order.date)}
-                      </p>
-                    </div>
-                    <span
-                      className={`rounded-full px-3 py-1 text-xs font-medium ${status.color}`}
+                return (
+                  <li key={order.orderId}>
+                    <article
+                      aria-labelledby={titleId}
+                      className='space-y-4 rounded-card bg-surface p-4 shadow-paper'
                     >
-                      {status.label}
-                    </span>
-                  </div>
-
-                  {/* Entrega no quarto paga na entrega dispensa código. */}
-                  {order.pickupCode &&
-                    !(
-                      order.deliveryMethod === 'ROOM_DELIVERY' &&
-                      (order.paymentMethod === 'CARD' ||
-                        order.paymentMethod === 'CASH')
-                    ) && (
-                      <div className='rounded-xl bg-pastel-peach/15 p-3 text-center'>
-                        <p className='text-xs text-muted-foreground'>
-                          Código de retirada
-                        </p>
-                        <p className='font-mono text-xl font-bold tracking-widest text-foreground'>
-                          {order.pickupCode}
-                        </p>
+                      <div className='flex flex-wrap items-start justify-between gap-2'>
+                        <div className='min-w-0'>
+                          <h2
+                            id={titleId}
+                            className='font-sans text-[15px] font-semibold leading-5 text-foreground'
+                          >
+                            {`Pedido #${shortId}`}
+                          </h2>
+                          <p className='text-[13px] leading-[18px] text-muted-foreground'>
+                            {formatDate(order.date)}
+                            {delivery ? ` · ${delivery}` : ''}
+                          </p>
+                        </div>
+                        {inPersonPending ? (
+                          <StatusBadge tone='warning' dot>
+                            {isRoom ? 'Pagar na entrega' : 'Pagar na retirada'}
+                          </StatusBadge>
+                        ) : (
+                          <OrderStatusBadge
+                            status={status}
+                            audience='customer'
+                            dot
+                          />
+                        )}
                       </div>
-                    )}
 
-                  <div className='flex items-center justify-between'>
-                    <p className='font-medium'>{formatCents(order.totalCents)}</p>
-                    <Button
-                      variant='ghost'
-                      size='sm'
-                      disabled={isRefreshing}
-                      onClick={() => refreshStatus(order.orderId)}
-                      className='text-xs'
-                    >
-                      <RefreshCw
-                        className={`mr-1 size-3 ${isRefreshing ? 'animate-spin' : ''}`}
-                      />
-                      Atualizar
-                    </Button>
-                  </div>
-                </div>
-              );
-            })}
+                      {showCode && (
+                        <section
+                          aria-labelledby={`${titleId}-code`}
+                          className='rounded-lg bg-accent/40 p-3 text-center'
+                        >
+                          <h3
+                            id={`${titleId}-code`}
+                            className='flex items-center justify-center gap-1.5 text-xs font-semibold text-muted-foreground'
+                          >
+                            <KeyRound className='size-3.5' aria-hidden='true' />
+                            Código de retirada
+                          </h3>
+                          <p className='font-mono text-xl font-bold tracking-widest text-foreground'>
+                            {order.pickupCode}
+                          </p>
+                        </section>
+                      )}
+
+                      {pixPending && (
+                        <Button asChild size='lg' className='w-full'>
+                          <Link href={`/checkout/${order.orderId}`}>
+                            <QrCode aria-hidden='true' />
+                            Pagar com Pix
+                          </Link>
+                        </Button>
+                      )}
+
+                      <div className='flex flex-wrap items-center justify-between gap-2'>
+                        <p className='tnum text-base font-semibold text-foreground'>
+                          <span className='sr-only'>Total: </span>
+                          {formatCents(order.totalCents)}
+                        </p>
+                        <div className='flex items-center gap-1'>
+                          {!pixPending && (
+                            <Button asChild variant='link'>
+                              <Link
+                                href={`/checkout/success?orderId=${order.orderId}&ver=1`}
+                                aria-label={`Ver pedido #${shortId}`}
+                              >
+                                Ver pedido
+                              </Link>
+                            </Button>
+                          )}
+                          <Button
+                            variant='ghost'
+                            disabled={isRefreshing}
+                            onClick={() => refreshStatus(order.orderId)}
+                            aria-label={`Atualizar status do pedido #${shortId}`}
+                          >
+                            <RefreshCw
+                              className={isRefreshing ? 'animate-spin' : undefined}
+                              aria-hidden='true'
+                            />
+                            Atualizar
+                          </Button>
+                        </div>
+                      </div>
+                    </article>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
         )}
       </main>

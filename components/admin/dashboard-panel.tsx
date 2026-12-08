@@ -22,112 +22,78 @@ export function DashboardPanel({ metrics }: DashboardPanelProps) {
       value: formatCents(metrics.avgTicketCents),
       detail: `${metrics.totalOrders} pedido${metrics.totalOrders !== 1 ? 's' : ''} processado${metrics.totalOrders !== 1 ? 's' : ''}`,
       icon: ShoppingCart,
-      cardClassName:
-        'rounded-xl border border-border bg-gradient-to-br from-blue-50 to-blue-100/50 p-5 space-y-2',
-      accentClassName: 'text-blue-600',
-      valueClassName: 'text-blue-900',
-      detailClassName: 'text-blue-600/70',
     },
     {
       title: 'Faturamento Total',
       value: formatCents(metrics.totalRevenueCents),
       detail: 'Pedidos pagos, em preparo e prontos para retirada',
       icon: DollarSign,
-      cardClassName:
-        'rounded-xl border border-border bg-gradient-to-br from-green-50 to-green-100/50 p-5 space-y-2',
-      accentClassName: 'text-green-600',
-      valueClassName: 'text-green-900',
-      detailClassName: 'text-green-600/70',
     },
     {
       title: 'Lucro Total',
       value: formatCents(metrics.totalProfitCents),
       detail: 'Estimado com base nos custos médios cadastrados',
       icon: TrendingUp,
-      cardClassName:
-        'rounded-xl border border-border bg-gradient-to-br from-emerald-50 to-emerald-100/50 p-5 space-y-2',
-      accentClassName: 'text-emerald-600',
-      valueClassName: 'text-emerald-900',
-      detailClassName: 'text-emerald-600/70',
     },
     {
       title: 'Faturamento do Estoque',
       value: formatCents(metrics.projectedInventoryRevenueCents),
       detail: 'Venda potencial do estoque atual pelo preco de tabela',
       icon: DollarSign,
-      cardClassName:
-        'rounded-xl border border-border bg-gradient-to-br from-cyan-50 to-cyan-100/50 p-5 space-y-2',
-      accentClassName: 'text-cyan-600',
-      valueClassName: 'text-cyan-900',
-      detailClassName: 'text-cyan-600/70',
     },
     {
       title: 'Lucro do Estoque',
       value: formatCents(metrics.projectedInventoryProfitCents),
       detail: 'Lucro potencial do estoque atual pelo custo medio',
       icon: BarChart3,
-      cardClassName:
-        'rounded-xl border border-border bg-gradient-to-br from-teal-50 to-teal-100/50 p-5 space-y-2',
-      accentClassName: 'text-teal-600',
-      valueClassName: 'text-teal-900',
-      detailClassName: 'text-teal-600/70',
     },
     {
       title: 'Margem Média',
       value: `${metrics.avgProfitMarginPct}%`,
       detail: 'Margem de lucro média entre produtos com custo',
       icon: Percent,
-      cardClassName:
-        'rounded-xl border border-border bg-gradient-to-br from-purple-50 to-purple-100/50 p-5 space-y-2',
-      accentClassName: 'text-purple-600',
-      valueClassName: 'text-purple-900',
-      detailClassName: 'text-purple-600/70',
     },
     {
       title: 'Total Investido',
       value: formatCents(metrics.totalCostInvestedCents),
       detail: 'Entradas de estoque registradas para revenda',
       icon: TrendingUp,
-      cardClassName:
-        'rounded-xl border border-border bg-gradient-to-br from-amber-50 to-amber-100/50 p-5 space-y-2',
-      accentClassName: 'text-amber-600',
-      valueClassName: 'text-amber-900',
-      detailClassName: 'text-amber-600/70',
     },
   ] as const;
 
   return (
     <div className='space-y-8'>
       {/* KPI Cards */}
-      <div className='grid gap-4 sm:grid-cols-2 xl:grid-cols-4'>
+      <div className='grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-4'>
         {kpiCards.map(card => {
           const Icon = card.icon;
 
           return (
-            <div key={card.title} className={card.cardClassName}>
-              <div
-                className={`flex items-center gap-2 ${card.accentClassName}`}
-              >
-                <Icon className='size-5' />
-                <span className='text-xs font-medium uppercase tracking-wide'>
+            <div
+              key={card.title}
+              className='min-w-0 space-y-2 rounded-2xl border border-border bg-card p-4 sm:p-5'
+            >
+              <div className='flex items-center gap-2 text-brand'>
+                <Icon className='size-5 shrink-0' aria-hidden />
+                <span className='text-xs font-semibold uppercase tracking-wide'>
                   {card.title}
                 </span>
               </div>
-              <p className={`text-2xl font-bold ${card.valueClassName}`}>
+              <p className='text-2xl font-semibold tabular-nums text-foreground'>
                 {card.value}
               </p>
-              <p className={`text-xs ${card.detailClassName}`}>{card.detail}</p>
+              <p className='text-xs text-muted-foreground'>{card.detail}</p>
             </div>
           );
         })}
       </div>
 
       {/* Rankings */}
-      <div className='grid gap-6 lg:grid-cols-2'>
+      <div className='grid grid-cols-1 gap-6 lg:grid-cols-2'>
         {/* Most Sold */}
-        <section className='rounded-xl border border-border p-5 space-y-4'>
+        <section className='min-w-0 space-y-4 rounded-2xl border border-border p-4 sm:p-5'>
           <div className='flex items-center gap-2'>
-            <Trophy className='size-5 text-amber-500' />
+            <Trophy className='size-5 text-warning' aria-hidden />
             <h3 className='text-base font-semibold'>Mais Vendidos</h3>
           </div>
 
@@ -140,17 +106,13 @@ export function DashboardPanel({ metrics }: DashboardPanelProps) {
               {metrics.productRankBySales.map((item, index) => (
                 <div
                   key={item.product_id}
-                  className='flex items-center gap-3 rounded-lg bg-muted/50 px-3 py-2.5'
+                  className='flex items-center gap-3 rounded-xl bg-muted-surface px-3 py-2.5'
                 >
                   <span
                     className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                      index === 0
-                        ? 'bg-amber-100 text-amber-700'
-                        : index === 1
-                          ? 'bg-gray-200 text-gray-600'
-                          : index === 2
-                            ? 'bg-orange-100 text-orange-700'
-                            : 'bg-muted text-muted-foreground'
+                      index < 3
+                        ? 'bg-warning-surface text-warning'
+                        : 'bg-muted-surface text-muted-foreground'
                     }`}
                   >
                     {index + 1}
@@ -164,7 +126,7 @@ export function DashboardPanel({ metrics }: DashboardPanelProps) {
                       {item.total_sold !== 1 ? 's' : ''}
                     </p>
                   </div>
-                  <span className='text-sm font-semibold tabular-nums'>
+                  <span className='shrink-0 text-sm font-semibold tabular-nums'>
                     {formatCents(item.total_revenue_cents)}
                   </span>
                 </div>
@@ -174,9 +136,9 @@ export function DashboardPanel({ metrics }: DashboardPanelProps) {
         </section>
 
         {/* Most Profitable */}
-        <section className='rounded-xl border border-border p-5 space-y-4'>
+        <section className='min-w-0 space-y-4 rounded-2xl border border-border p-4 sm:p-5'>
           <div className='flex items-center gap-2'>
-            <BarChart3 className='size-5 text-green-500' />
+            <BarChart3 className='size-5 text-success' aria-hidden />
             <h3 className='text-base font-semibold'>Mais Lucrativos</h3>
           </div>
           <p className='text-xs text-muted-foreground'>
@@ -192,17 +154,13 @@ export function DashboardPanel({ metrics }: DashboardPanelProps) {
               {metrics.productRankByProfit.map((item, index) => (
                 <div
                   key={item.product_id}
-                  className='flex items-center gap-3 rounded-lg bg-muted/50 px-3 py-2.5'
+                  className='flex items-center gap-3 rounded-xl bg-muted-surface px-3 py-2.5'
                 >
                   <span
                     className={`flex size-7 shrink-0 items-center justify-center rounded-full text-xs font-bold ${
-                      index === 0
-                        ? 'bg-green-100 text-green-700'
-                        : index === 1
-                          ? 'bg-emerald-100 text-emerald-600'
-                          : index === 2
-                            ? 'bg-teal-100 text-teal-700'
-                            : 'bg-muted text-muted-foreground'
+                      index < 3
+                        ? 'bg-success-surface text-success'
+                        : 'bg-muted-surface text-muted-foreground'
                     }`}
                   >
                     {index + 1}
@@ -211,7 +169,7 @@ export function DashboardPanel({ metrics }: DashboardPanelProps) {
                     <p className='text-sm font-medium truncate'>
                       {item.product_name}
                     </p>
-                    <div className='flex items-center gap-2 text-xs text-muted-foreground'>
+                    <div className='flex flex-wrap items-center gap-x-2 text-xs text-muted-foreground'>
                       <span>
                         Custo: {formatCents(item.weighted_avg_cost_cents)}
                       </span>
@@ -219,8 +177,8 @@ export function DashboardPanel({ metrics }: DashboardPanelProps) {
                       <span>Venda: {formatCents(item.sell_price_cents)}</span>
                     </div>
                   </div>
-                  <div className='text-right'>
-                    <p className='text-sm font-semibold text-green-700'>
+                  <div className='shrink-0 text-right'>
+                    <p className='text-sm font-semibold text-success'>
                       {item.profit_margin_pct}% margem
                     </p>
                     <p className='text-xs tabular-nums text-muted-foreground'>
@@ -236,7 +194,7 @@ export function DashboardPanel({ metrics }: DashboardPanelProps) {
 
       {/* Cost per Product Table */}
       {metrics.costSummaries.length > 0 && (
-        <section className='space-y-4'>
+        <section className='min-w-0 space-y-4'>
           <h3 className='text-base font-semibold'>Custo por Produto</h3>
           <div className='overflow-x-auto rounded-xl border border-border'>
             <table className='w-full text-sm'>
@@ -281,10 +239,10 @@ export function DashboardPanel({ metrics }: DashboardPanelProps) {
                       <span
                         className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${
                           item.profit_margin_pct >= 50
-                            ? 'bg-green-100 text-green-700'
+                            ? 'bg-success-surface text-success'
                             : item.profit_margin_pct >= 20
-                              ? 'bg-amber-100 text-amber-700'
-                              : 'bg-red-100 text-red-700'
+                              ? 'bg-warning-surface text-warning'
+                              : 'bg-danger-surface text-danger'
                         }`}
                       >
                         {item.profit_margin_pct}%

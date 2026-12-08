@@ -13,14 +13,14 @@ export function PageBreadcrumb({ crumbs }: { crumbs: Crumb[] }) {
       <nav aria-label="Você está em" className="mb-6">
         <ol
           className="flex flex-wrap items-center gap-1 text-sm text-muted-foreground"
-          style={{ fontFamily: "Inter, sans-serif" }}
         >
           {crumbs.map((crumb, index) => {
             const isLast = index === crumbs.length - 1;
             return (
-              <li key={crumb.path} className="flex items-center gap-1">
+              <li key={crumb.path} className="flex min-w-0 items-center gap-1">
                 {isLast ? (
-                  <span aria-current="page" className="text-foreground">
+                  // Nome longo (ex.: kits) fica numa linha só; o completo está no h1.
+                  <span aria-current="page" className="line-clamp-1 break-all text-foreground">
                     {crumb.name}
                   </span>
                 ) : (

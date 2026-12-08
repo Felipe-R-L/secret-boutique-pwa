@@ -94,7 +94,7 @@ export function ProductImport({ categories }: { categories: string[] }) {
       }}
     >
       <DialogTrigger asChild>
-        <Button variant="outline">
+        <Button variant="outline" size="sm">
           <FileSpreadsheet className="size-4" />
           Importar CSV
         </Button>

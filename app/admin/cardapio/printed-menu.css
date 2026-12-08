@@ -270,6 +270,17 @@
   }
 }
 
+/* 320–380px: com 0,6 a A5 dava 336px e passava da tela de 320. */
+@media screen and (max-width: 380px) {
+  .pm-root {
+    zoom: 0.5;
+  }
+
+  .pm-root[data-format='a4'] {
+    zoom: 0.35;
+  }
+}
+
 /* ---------- Impressão ---------- */
 
 @media print {

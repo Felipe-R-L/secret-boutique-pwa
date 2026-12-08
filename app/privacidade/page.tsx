@@ -83,20 +83,17 @@ export default function PrivacidadePage() {
     <div className='min-h-screen bg-background'>
       <Header />
 
-      <main>
+      <main className='px-safe'>
         <section className='relative overflow-hidden bg-linear-to-b from-pastel-lavender/15 to-background'>
-          <div className='relative mx-auto max-w-3xl px-4 py-14 text-center md:px-6 md:py-20'>
-            <div className='mb-6 inline-flex items-center gap-2 rounded-full bg-pastel-lavender/30 px-4 py-2 text-sm font-medium text-accent-foreground'>
-              <Lock className='size-4' />
-              <span>Transparência</span>
-            </div>
-            <h1 className='font-sans text-3xl font-semibold leading-tight tracking-tight text-foreground md:text-4xl lg:text-5xl'>
+          <div className='relative mx-auto max-w-2xl px-4 py-10 text-center md:px-6 md:py-16'>
+            <p className='mb-4 inline-flex items-center gap-1.5 rounded-full bg-pastel-lavender/40 px-3 py-1 text-xs font-medium text-foreground md:text-sm'>
+              <Lock className='size-3.5 text-brand' aria-hidden />
+              Transparência
+            </p>
+            <h1 className='text-h1 text-balance text-foreground md:text-4xl md:leading-tight lg:text-5xl'>
               Política de Privacidade
             </h1>
-            <p
-              className='mx-auto mt-4 max-w-xl text-base text-muted-foreground md:text-lg'
-              style={{ fontFamily: 'Inter, sans-serif' }}
-            >
+            <p className='mx-auto mt-4 max-w-xl text-base leading-relaxed text-muted-foreground md:text-lg'>
               Privacidade é a base desta loja. Aqui está, em linguagem simples,
               exatamente o que coletamos, por quê, e o que nunca fazemos com os
               seus dados.
@@ -104,34 +101,32 @@ export default function PrivacidadePage() {
           </div>
         </section>
 
-        <section className='mx-auto max-w-3xl px-4 pb-16 md:px-6 md:pb-24'>
-          <div className='space-y-10'>
+        <section className='mx-auto max-w-2xl px-4 pb-12 md:px-6 md:pb-20'>
+          <div className='space-y-8 md:space-y-10'>
             {sections.map(section => (
-              <div key={section.title} className='space-y-3'>
-                <h2 className='font-sans text-xl font-semibold text-foreground md:text-2xl'>
+              <section key={section.title} className='space-y-3'>
+                {/* 20px no celular: em 22px a troca da fonte quebrava "…e para
+                    quê" numa 2ª linha e empurrava o texto (CLS 0,007 em 390). */}
+                <h2 className='text-h2 text-foreground max-md:text-xl max-md:leading-7'>
                   {section.title}
                 </h2>
                 {section.body.map((paragraph, index) => (
                   <p
                     key={index}
                     className='text-base leading-relaxed text-muted-foreground'
-                    style={{ fontFamily: 'Inter, sans-serif' }}
                   >
                     {paragraph}
                   </p>
                 ))}
-              </div>
+              </section>
             ))}
 
-            <div className='rounded-2xl bg-pastel-rose/15 p-6'>
-              <p
-                className='text-sm leading-relaxed text-foreground'
-                style={{ fontFamily: 'Inter, sans-serif' }}
-              >
+            <div className='rounded-card bg-pastel-rose/20 p-5 md:p-6'>
+              <p className='text-sm leading-relaxed text-foreground'>
                 <strong>Contato para assuntos de privacidade:</strong>{' '}
                 <a
                   href={`mailto:${CONTACT_EMAIL}`}
-                  className='text-primary underline-offset-4 hover:underline'
+                  className='break-words font-medium text-brand underline underline-offset-4'
                 >
                   {CONTACT_EMAIL}
                 </a>
@@ -140,14 +135,11 @@ export default function PrivacidadePage() {
               </p>
             </div>
 
-            <p
-              className='text-sm text-muted-foreground'
-              style={{ fontFamily: 'Inter, sans-serif' }}
-            >
+            <p className='text-sm text-muted-foreground'>
               Veja também{' '}
               <Link
                 href='/como-funciona'
-                className='text-primary underline-offset-4 hover:underline'
+                className='font-medium text-brand underline underline-offset-4'
               >
                 como funciona a retirada anônima
               </Link>

@@ -129,7 +129,7 @@ export function AnalyticsDashboard({ report }: { report: AnalyticsReport }) {
         </div>
         <nav
           aria-label="Período"
-          className="flex gap-1 rounded-full bg-muted p-1 text-sm"
+          className="flex w-fit gap-1 rounded-full bg-muted-surface p-0.5 text-sm"
         >
           {PERIODS.map((days) => (
             <Link
@@ -137,9 +137,9 @@ export function AnalyticsDashboard({ report }: { report: AnalyticsReport }) {
               href={`/admin/analytics?dias=${days}`}
               aria-current={report.periodDays === days ? "page" : undefined}
               className={cn(
-                "rounded-full px-3 py-1.5 transition-colors",
+                "inline-flex h-11 items-center rounded-full px-4 font-medium transition-colors",
                 report.periodDays === days
-                  ? "bg-foreground text-background"
+                  ? "bg-primary text-primary-foreground"
                   : "text-muted-foreground hover:text-foreground",
               )}
             >

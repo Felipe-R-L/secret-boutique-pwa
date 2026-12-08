@@ -24,7 +24,6 @@ export function SfwEmptyNotice({ allAdult }: { allAdult: boolean }) {
   return (
     <div
       className="flex flex-col items-center gap-2 rounded-3xl bg-pastel-sage/15 px-4 py-10 text-center"
-      style={{ fontFamily: "Inter, sans-serif" }}
     >
       <p className="font-medium text-foreground">
         Todos os itens daqui são do catálogo +18.
@@ -35,7 +34,7 @@ export function SfwEmptyNotice({ allAdult }: { allAdult: boolean }) {
       <button
         type="button"
         onClick={() => setMode("unset")}
-        className="min-h-11 px-2 text-sm font-medium text-primary underline-offset-4 hover:underline"
+        className="min-h-11 px-2 text-sm font-medium text-brand underline-offset-4 hover:underline"
       >
         Mudar catálogo
       </button>

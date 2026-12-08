@@ -55,16 +55,16 @@ export function PrintedMenuToolbar({ format, room }: Props) {
       <div className='flex flex-wrap items-end gap-4 rounded-xl border border-border bg-card p-4'>
         <div className='space-y-1.5'>
           <p className='text-xs font-medium text-muted-foreground'>Tamanho</p>
-          <div className='flex gap-1 rounded-full bg-muted p-1'>
+          <div className='flex gap-1 rounded-full bg-muted-surface p-0.5'>
             {(['a5', 'a4'] as const).map(option => (
               <Link
                 key={option}
                 href={hrefFor(option)}
                 replace
                 className={cn(
-                  'rounded-full px-4 py-1.5 text-sm transition-colors',
+                  'inline-flex h-11 items-center rounded-full px-4 text-sm font-medium transition-colors',
                   option === format
-                    ? 'bg-foreground text-background'
+                    ? 'bg-primary text-primary-foreground'
                     : 'text-muted-foreground hover:text-foreground',
                 )}
               >
@@ -86,7 +86,7 @@ export function PrintedMenuToolbar({ format, room }: Props) {
               placeholder='Ex.: 12'
               maxLength={10}
               pattern='[0-9A-Za-z\-]{1,10}'
-              className='w-28'
+              className='h-11 w-28'
             />
           </label>
           <Button type='submit' variant='outline'>
@@ -99,7 +99,7 @@ export function PrintedMenuToolbar({ format, room }: Props) {
           onClick={() => window.print()}
           className='ml-auto gap-2'
         >
-          <Printer className='size-4' />
+          <Printer className='size-4' aria-hidden />
           Imprimir
         </Button>
       </div>
@@ -113,7 +113,7 @@ export function PrintedMenuToolbar({ format, room }: Props) {
       </p>
 
       {overflowing.length > 0 && (
-        <p className='flex items-center gap-2 rounded-md border border-destructive/30 bg-destructive/10 px-3 py-2 text-sm text-destructive'>
+        <p role='alert' className='flex items-center gap-2 rounded-xl bg-danger-surface px-3 py-2 text-sm text-danger'>
           <AlertTriangle className='size-4 shrink-0' />O conteúdo não coube{' '}
           {overflowing.join(' e ')} em {format.toUpperCase()}: o que passar da
           folha fica cortado.{' '}
