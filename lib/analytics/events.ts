@@ -15,6 +15,10 @@ export const ANALYTICS_EVENTS = [
   "trust_page_view",
   "whatsapp_click",
   "instagram_click",
+  // Busca da vitrine (props: term normalizado, results) e filtro por
+  // categoria (props: category). Ver supabase/019_analytics_search_events.sql.
+  "search",
+  "category_filter",
 ] as const;
 
 export type AnalyticsEvent = (typeof ANALYTICS_EVENTS)[number];

@@ -228,6 +228,9 @@ export function Catalog({
   };
 
   const selectCategory = (category: string | null, target: HTMLElement) => {
+    if (category && category !== selectedCategory) {
+      trackEvent("category_filter", { props: { category: category.slice(0, 60) } });
+    }
     setSelectedCategory(category);
     // A pílula escolhida vai para o meio da fila (sem mexer na rolagem da página).
     const row = target.closest<HTMLElement>("[data-slot=scroll-row-track]");
@@ -237,6 +240,21 @@ export function Catalog({
       row.scrollTo({ left, behavior: reducedMotion ? "auto" : "smooth" });
     }
   };
+
+  // Métrica da busca: registra o termo quando a pessoa para de digitar (1,2 s),
+  // uma vez por termo, com quantos produtos apareceram. Termo normalizado
+  // (sem acento, minúsculo) e curto: só o que foi procurado, nada pessoal.
+  const resultCount = filteredProducts.length;
+  const lastTrackedTerm = useRef("");
+  useEffect(() => {
+    const term = tokens.join(" ").slice(0, 60);
+    if (term.length < 2 || term === lastTrackedTerm.current) return;
+    const timer = window.setTimeout(() => {
+      lastTrackedTerm.current = term;
+      trackEvent("search", { props: { term, results: resultCount } });
+    }, 1200);
+    return () => window.clearTimeout(timer);
+  }, [tokens, resultCount]);
 
   const hasQuery = tokens.length > 0;
   const pillOptions: Array<{ value: string | null; label: string }> = [

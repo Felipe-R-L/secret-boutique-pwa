@@ -115,6 +115,7 @@ function DiagnosisCard({ diagnosis }: { diagnosis: Diagnosis }) {
 export function AnalyticsDashboard({ report }: { report: AnalyticsReport }) {
   const { kpis, funnel, retention } = report;
   const top = funnel[0]?.visitors ?? 0;
+  const noResultTerms = report.searches.terms.filter((item) => item.noResults);
 
   return (
     <div className="viz-root space-y-6">
@@ -431,6 +432,96 @@ export function AnalyticsDashboard({ report }: { report: AnalyticsReport }) {
                 </table>
               </div>
             )}
+          </Section>
+
+          {/* Busca e categorias */}
+          <Section
+            title="O que procuram na loja"
+            description="Termos digitados na busca e categorias tocadas, por visitante. Busca sem resultado é algo que o cliente queria e não achou."
+          >
+            <div className="grid gap-6 md:grid-cols-2">
+              <div className="space-y-2" data-testid="analytics-searches">
+                <h4 className="text-sm font-medium">
+                  Buscas
+                  {report.searches.visitors > 0 && (
+                    <span className="font-normal text-muted-foreground">
+                      {" "}
+                      · {report.searches.visitors}{" "}
+                      {report.searches.visitors === 1 ? "visitante buscou" : "visitantes buscaram"}
+                    </span>
+                  )}
+                </h4>
+                {report.searches.terms.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    Ninguém usou a busca no período.
+                  </p>
+                ) : (
+                  <ol className="divide-y divide-border text-sm">
+                    {report.searches.terms.slice(0, 10).map((item) => (
+                      <li
+                        key={item.term}
+                        className="flex items-center justify-between gap-3 py-2"
+                      >
+                        <span className="min-w-0 truncate">“{item.term}”</span>
+                        <span className="shrink-0 tabular-nums text-muted-foreground">
+                          {item.visitors}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+                {noResultTerms.length > 0 && (
+                  <div
+                    className="space-y-2 rounded-lg border border-[#fab219]/60 p-3"
+                    data-testid="analytics-searches-empty"
+                  >
+                    <p className="flex items-center gap-1.5 text-sm font-medium">
+                      <AlertTriangle className="size-4 text-[#c98500]" aria-hidden />
+                      Procuraram e não acharam
+                    </p>
+                    <ul className="flex flex-wrap gap-1.5 text-sm">
+                      {noResultTerms.slice(0, 12).map((item) => (
+                        <li
+                          key={item.term}
+                          className="rounded-full bg-muted-surface px-2.5 py-1"
+                        >
+                          “{item.term}”
+                          {item.visitors > 1 && (
+                            <span className="tabular-nums text-muted-foreground">
+                              {" "}
+                              · {item.visitors}
+                            </span>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
+
+              <div className="space-y-2" data-testid="analytics-categories">
+                <h4 className="text-sm font-medium">Categorias filtradas</h4>
+                {report.categoryFilters.length === 0 ? (
+                  <p className="text-sm text-muted-foreground">
+                    Ninguém filtrou por categoria no período.
+                  </p>
+                ) : (
+                  <ol className="divide-y divide-border text-sm">
+                    {report.categoryFilters.slice(0, 10).map((item) => (
+                      <li
+                        key={item.category}
+                        className="flex items-center justify-between gap-3 py-2"
+                      >
+                        <span className="min-w-0 truncate">{item.category}</span>
+                        <span className="shrink-0 tabular-nums text-muted-foreground">
+                          {item.visitors}
+                        </span>
+                      </li>
+                    ))}
+                  </ol>
+                )}
+              </div>
+            </div>
           </Section>
         </>
       )}
