@@ -428,3 +428,8 @@ font-mono passa a ser a mono do sistema. Classificação do crítico: "update-ba
 
 ## 2026-12-07 — kit/gestures › toque duplo (orquestrador)
 - O 2º toque duplo (voltar a 1×) falhou 1 vez sob a suíte inteira: o intervalo real entre os taps do Playwright passou da janela de 300 ms. O gesto de volta agora é repetido com `toPass` (até 8 s). A asserção continua a mesma (escala 1 depois do toque duplo); só o tempo do gesto sintético ficou tolerante.
+
+## 2026-12-08 — métricas da busca e do filtro por categoria
+- `checkout/analytics.spec.ts`: `search` e `category_filter` entram na lista de eventos válidos do contrato.
+- `checkout/analytics.spec.ts` › "busca e categoria…": teste novo. Termo normalizado (sem acento) uma vez por termo, com `results`; termo inexistente grava `results: 0`; pílula grava `category`, e "Todos" não grava. Depois confere no painel (/admin/analytics) que o termo aparece em "Procuraram e não acharam".
+- `e2e/seed/schema.sh` aplica a `019_analytics_search_events.sql` no Supabase local.

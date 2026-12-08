@@ -1,4 +1,5 @@
 import { test, expect } from "../support/fixtures"
+import { loginAs } from "../support/admin"
 import {
   P,
   addFromProductPage,
@@ -16,7 +17,7 @@ import {
 const EVENTS = new Set([
   "page_view", "age_gate_choice", "product_view", "add_to_cart", "remove_from_cart", "cart_view",
   "checkout_step", "payment_selected", "checkout_error", "order_created", "trust_page_view",
-  "whatsapp_click", "instagram_click",
+  "whatsapp_click", "instagram_click", "search", "category_filter",
 ])
 const SOURCES = new Set(["tv", "qr_quarto", "instagram", "whatsapp", "google", "direto", "outro"])
 const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i
@@ -114,6 +115,48 @@ test.describe("analytics · /api/track", () => {
     // O servidor aceita (204), nunca 400.
     expect(statuses.length).toBeGreaterThan(0)
     for (const s of statuses) expect(s).toBe(204)
+  })
+
+  test("busca e categoria: um evento por termo (sem acento), com o nº de resultados, e o painel mostra", async ({ page }) => {
+    const { events, statuses } = await captureTrack(page)
+    await page.goto("/")
+    const search = page.getByRole("searchbox", { name: "Buscar produtos" })
+
+    // Digitação com acento e maiúscula: vira um termo normalizado, uma vez só.
+    await search.pressSequentially("Lubrificánte", { delay: 40 })
+    await expect.poll(() => find(events, "search"), { timeout: 5_000 }).toBeTruthy()
+    const hit = find(events, "search")!
+    expect(hit.props).toMatchObject({ term: "lubrificante" })
+    expect(hit.props!.results as number).toBeGreaterThan(0)
+
+    // Termo que não existe: registra 0 resultado.
+    const missing = `zz${Date.now().toString(36)}`
+    await search.fill(missing)
+    await expect.poll(() => find(events, "search", (e) => e.props?.term === missing), { timeout: 5_000 }).toBeTruthy()
+    expect(find(events, "search", (e) => e.props?.term === missing)!.props).toMatchObject({ results: 0 })
+    await page.waitForTimeout(1_500)
+    expect(events.filter((e) => e.event === "search" && e.props?.term === missing)).toHaveLength(1)
+
+    // Categoria: tocar a pílula registra o nome; voltar a "Todos" não registra.
+    await search.fill("")
+    const pills = page.getByTestId("category-pills")
+    const pill = pills.getByRole("button").nth(1)
+    const category = (await pill.innerText()).trim()
+    await pill.click()
+    await expect.poll(() => find(events, "category_filter")).toBeTruthy()
+    expect(find(events, "category_filter")!.props).toMatchObject({ category })
+    await pills.getByRole("button", { name: "Todos" }).click()
+    await page.waitForTimeout(300)
+    expect(events.filter((e) => e.event === "category_filter")).toHaveLength(1)
+
+    for (const e of events) expectValidPayload(e)
+    for (const s of statuses) expect(s).toBe(204)
+
+    // Gravado de fato: o termo sem resultado aparece no painel com o aviso.
+    await loginAs(page, "admin")
+    await page.goto("/admin/analytics?dias=7")
+    await expect(page.getByTestId("analytics-searches-empty")).toContainText(missing)
+    await expect(page.getByTestId("analytics-categories")).toContainText(category)
   })
 
   test("age_gate_choice ao escolher o catálogo", { tag: "@no-age-preset" }, async ({ page }) => {

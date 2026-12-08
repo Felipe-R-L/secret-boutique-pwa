@@ -5,7 +5,7 @@
 # junto com o reset do schema public).
 #
 # Ordem (ver README): os numerados de 001 a 008, depois os dois avulsos
-# (migration_order_lifecycle -> migration_inventory) e então 009 a 018.
+# (migration_order_lifecycle -> migration_inventory) e então 009 a 019.
 #  - migration_order_lifecycle (mar/13 22h) vem depois do 008 (mar/13 10h) e
 #    precisa de orders (002); o 015+ não dependem dele, mas o painel sim
 #    (pickup_code, completed_at, status PREPARING/READY_FOR_PICKUP/COMPLETED).
@@ -37,6 +37,7 @@ MIGRATIONS=(
   016_pay_in_person.sql
   017_analytics_events.sql
   018_money_in_cents.sql
+  019_analytics_search_events.sql
 )
 
 # Confere que nenhuma migration nova ficou de fora da lista.

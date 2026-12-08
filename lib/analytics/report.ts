@@ -97,6 +97,18 @@ export type AnalyticsReport = {
     adders: number;
     removals: number;
   }>;
+  /** Busca da vitrine: termos mais procurados (por visitante). */
+  searches: {
+    visitors: number;
+    terms: Array<{
+      term: string;
+      visitors: number;
+      /** A busca mais recente por este termo não achou nenhum produto. */
+      noResults: boolean;
+    }>;
+  };
+  /** Pílulas de categoria tocadas (por visitante). */
+  categoryFilters: Array<{ category: string; visitors: number }>;
   diagnoses: Diagnosis[];
 };
 
@@ -207,6 +219,9 @@ export async function buildAnalyticsReport(
   const productViewers = new Map<string, Set<string>>();
   const productAdders = new Map<string, Set<string>>();
   const productRemovals = new Map<string, number>();
+  const searchTerms = new Map<string, { visitors: Set<string>; lastResults: number }>();
+  const searchVisitors = new Set<string>();
+  const categoryFilterVisitors = new Map<string, Set<string>>();
 
   for (const row of events) {
     const day = dayKey(row.created_at);
@@ -249,6 +264,24 @@ export async function buildAnalyticsReport(
     }
     if (row.event === "cart_view" && row.value_cents) {
       agg.cartValueCents = row.value_cents;
+    }
+
+    if (row.event === "search" && typeof row.props?.term === "string") {
+      const term = row.props.term;
+      const entry =
+        searchTerms.get(term) ??
+        searchTerms.set(term, { visitors: new Set(), lastResults: 0 }).get(term)!;
+      entry.visitors.add(row.visitor_id);
+      // Linhas vêm em ordem de created_at: fica o resultado mais recente.
+      entry.lastResults = Number(row.props.results ?? 0);
+      searchVisitors.add(row.visitor_id);
+    }
+    if (row.event === "category_filter" && typeof row.props?.category === "string") {
+      const category = row.props.category;
+      (
+        categoryFilterVisitors.get(category) ??
+        categoryFilterVisitors.set(category, new Set()).get(category)!
+      ).add(row.visitor_id);
     }
 
     if (row.product_id) {
@@ -329,6 +362,21 @@ export async function buildAnalyticsReport(
       removals: productRemovals.get(productId) ?? 0,
     }))
     .sort((a, b) => b.viewers - a.viewers);
+
+  // ---- busca e categorias ----
+  const searches = {
+    visitors: searchVisitors.size,
+    terms: [...searchTerms.entries()]
+      .map(([term, v]) => ({
+        term,
+        visitors: v.visitors.size,
+        noResults: v.lastResults === 0,
+      }))
+      .sort((a, b) => b.visitors - a.visitors || a.term.localeCompare(b.term)),
+  };
+  const categoryFilters = [...categoryFilterVisitors.entries()]
+    .map(([category, set]) => ({ category, visitors: set.size }))
+    .sort((a, b) => b.visitors - a.visitors || a.category.localeCompare(b.category));
 
   // ---- diagnóstico ----
   const visitorsPerDay = visitorCount / periodDays;
@@ -572,6 +620,8 @@ export async function buildAnalyticsReport(
     },
     sources,
     products,
+    searches,
+    categoryFilters,
     diagnoses,
   };
 }
