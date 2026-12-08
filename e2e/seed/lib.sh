@@ -33,10 +33,9 @@ psqlq() {
 }
 
 # Chaves locais: tenta o `supabase status` do stack de e2e/local-db; se não
-# der, usa as chaves de demonstração padrão do Supabase CLI (públicas, só dev).
+# der, lê do .env.local do worktree, mas só se ele apontar para o Supabase local.
+# Nenhuma chave fica no repositório.
 load_local_keys() {
-  local DEFAULT_ANON="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6ImFub24iLCJleHAiOjE5ODM4MTI5OTZ9.CRXP1A7WOeoJeXxjNni43kdQwgnWNReilDMblYTn_I0"
-  local DEFAULT_SERVICE="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZS1kZW1vIiwicm9sZSI6InNlcnZpY2Vfcm9sZSIsImV4cCI6MTk4MzgxMjk5Nn0.EGIM96RAZx35lJzdJsyH-qQwv8Hdp7fsn3W0YpN81IU"
   if [[ -z "${LOCAL_ANON_KEY:-}" || -z "${LOCAL_SERVICE_ROLE_KEY:-}" ]]; then
     local status=""
     if [[ "${SEED_SKIP_CLI_STATUS:-0}" != "1" ]] && command -v npx >/dev/null; then
@@ -50,8 +49,14 @@ load_local_keys() {
       LOCAL_ANON_KEY="$anon"; LOCAL_SERVICE_ROLE_KEY="$service"
       log "chaves lidas do 'supabase status' local"
     else
-      LOCAL_ANON_KEY="$DEFAULT_ANON"; LOCAL_SERVICE_ROLE_KEY="$DEFAULT_SERVICE"
-      log "usando chaves de demonstração padrão do Supabase CLI"
+      local envf="$REPO_DIR/.env.local" url
+      [[ -f "$envf" ]] || die "sem chaves locais: rode 'npx supabase status -o env' em e2e/local-db ou crie .env.local a partir de e2e/seed/.env.seed.example."
+      url=$(sed -n 's/^NEXT_PUBLIC_SUPABASE_URL=//p' "$envf" | tr -d '"')
+      [[ "$url" == "$SEED_API_URL" ]] || die ".env.local não aponta para o Supabase local ($SEED_API_URL); recusando usar as chaves dele."
+      LOCAL_ANON_KEY=$(sed -n 's/^NEXT_PUBLIC_SUPABASE_ANON_KEY=//p' "$envf" | tr -d '"')
+      LOCAL_SERVICE_ROLE_KEY=$(sed -n 's/^SUPABASE_SERVICE_ROLE_KEY=//p' "$envf" | tr -d '"')
+      [[ -n "$LOCAL_ANON_KEY" && -n "$LOCAL_SERVICE_ROLE_KEY" ]] || die ".env.local sem NEXT_PUBLIC_SUPABASE_ANON_KEY/SUPABASE_SERVICE_ROLE_KEY."
+      log "chaves lidas do .env.local (Supabase local)"
     fi
   fi
   export LOCAL_ANON_KEY LOCAL_SERVICE_ROLE_KEY SEED_API_URL
