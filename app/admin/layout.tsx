@@ -1,10 +1,11 @@
 import Link from "next/link";
 import { redirect } from "next/navigation";
-import { Store } from "lucide-react";
+import { LogOut, Store } from "lucide-react";
 import { AdminNav } from "@/components/admin/admin-nav";
 import { AuditTracker } from "@/components/admin/audit-tracker";
 import { Button } from "@/components/ui/button";
 import { getAdminContext } from "@/lib/auth/admin";
+import { signOutAdmin } from "@/lib/actions/auth";
 import type { Metadata } from "next";
 import { NO_INDEX } from "@/lib/seo";
 
@@ -45,16 +46,34 @@ export default async function AdminLayout({
               </p>
             </div>
 
-            <Button
-              asChild
-              variant="ghost"
-              className="min-w-11 shrink-0 px-3 text-muted-foreground has-[>svg]:px-3"
-            >
-              <Link href="/" aria-label="Voltar para a loja">
-                <Store aria-hidden />
-                <span className="hidden sm:inline">Ver loja</span>
-              </Link>
-            </Button>
+            {/* Loja e Sair com rótulo em todas as larguras: só o ícone de
+                loja passava despercebido no celular. */}
+            <div className="flex shrink-0 items-center gap-1">
+              <Button
+                asChild
+                variant="ghost"
+                className="min-w-11 px-3 text-muted-foreground has-[>svg]:px-3"
+              >
+                <Link href="/" aria-label="Voltar para a loja">
+                  <Store aria-hidden />
+                  <span>
+                    <span className="sm:hidden">Loja</span>
+                    <span className="hidden sm:inline">Voltar para a loja</span>
+                  </span>
+                </Link>
+              </Button>
+
+              <form action={signOutAdmin}>
+                <Button
+                  type="submit"
+                  variant="ghost"
+                  className="min-w-11 px-3 text-muted-foreground has-[>svg]:px-3"
+                >
+                  <LogOut aria-hidden />
+                  <span>Sair</span>
+                </Button>
+              </form>
+            </div>
           </div>
 
           <AdminNav role={context.role} />

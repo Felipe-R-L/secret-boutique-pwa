@@ -60,14 +60,21 @@ test.describe("Admin · login e saída", () => {
     await expect(page).toHaveURL(/\/auth\/login/)
   })
 
-  // O painel atual não tem botão de sair (não há signOut em nenhum lugar do app).
-  // O fluxo 23 pede logout: fica marcado até a tela ganhar a ação.
-  test.fixme("botão Sair encerra a sessão", async ({ page }) => {
+  test("botão Sair encerra a sessão", async ({ page }) => {
     await loginAs(page, "admin")
-    await page.getByRole("button", { name: /sair/i }).click()
-    await expect(page).toHaveURL(/\/auth\/login|\/$/)
+    await page.getByTestId("admin-header").getByRole("button", { name: "Sair" }).click()
+    await expect(page).toHaveURL(/\/auth\/login/)
     await page.goto("/admin/orders")
     await expect(page).toHaveURL(/\/auth\/login/)
+  })
+
+  test("Voltar para a loja leva à vitrine com rótulo visível", async ({ page }) => {
+    await loginAs(page, "admin")
+    const back = page.getByTestId("admin-header").getByRole("link", { name: "Voltar para a loja" })
+    await expect(back).toBeVisible()
+    await expect(back).toHaveText(/Loja|Voltar para a loja/)
+    await back.click()
+    await expect(page).toHaveURL(/\/$/)
   })
 })
 
